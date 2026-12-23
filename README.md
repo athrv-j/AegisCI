@@ -47,6 +47,31 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
+### Everything with Docker (local only)
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8080 and create an account. This starts a local PostgreSQL, the API with the restricted runtime role, and the dashboard. Set `AEGISCI_PORT` to use another port. `docker compose down -v` stops it and deletes the local data.
+
+## Contracts as YAML
+
+In **Contract Studio → New Draft Contract → YAML & templates** you can start from a template, paste YAML, or let AI suggest a contract from a task description. Every contract can be exported as YAML. Unknown or duplicate fields are rejected, so a typo cannot silently remove a protection. Templates live in [`backend/app/contract_templates/`](backend/app/contract_templates/).
+
+```yaml
+code: CTR-DOCS-ONLY
+title: Documentation edits only
+task_statement: Update documentation files. Do not change source code or workflows.
+repository: owner/name   # optional, must already be in the workspace
+spec:
+  allowed_actions: [read_file, write_file]
+  denied_actions: [modify_workflow, publish_release]
+  allowed_resources: ["docs/**"]
+```
+
+AI suggestions need a live model (`LLM_API_URL`, `LLM_MODEL`, `LLM_API_KEY`: any OpenAI-compatible endpoint; some providers charge). Without one the feature is switched off. The model only suggests: fixed rules require human approval for high-risk actions, nothing is saved automatically, and an owner or admin must activate the contract.
+
 ## Documentation
 
 - [Complete User & Project Guide](docs/USER_GUIDE.md) *(Start here to understand AegisCI)*

@@ -1,0 +1,65 @@
+# Local AegisCI for development and demos: docker compose up --build
+# Open http://localhost:8080. These passwords are for this computer only.
+# Production uses Neon, Render and Vercel. Never deploy this file.
+name: aegisci-local
+
+x-backend: &backend
+  build: ./backend
+  environment: &backend-env
+    APP_ENV: development
+    DB_SSL_MODE: disable
+    DATABASE_URL: postgresql://aegisci_runtime:local-runtime@db:5432/aegisci
+    JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-only-secret-do-not-use-in-production}
+    CORS_ORIGINS: http://localhost:${AEGISCI_PORT:-8080}
+    # Optional live model. Some providers charge for this; leave empty to stay offline.
+    LLM_API_URL: ${LLM_API_URL:-}
+    LLM_MODEL: ${LLM_MODEL:-}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: local-owner
+      POSTGRES_DB: aegisci
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d aegisci
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: python -m alembic upgrade head
+    healthcheck: { disable: true }
+    environment:
+      <<: *backend-env
+      DIRECT_DATABASE_URL: postgresql://postgres:local-owner@db:5432/aegisci
+    depends_on:
+      db: { condition: service_healthy }
+
+  # The app uses a restricted role, so workspace isolation works as in production.
+  role:
+    image: postgres:16-alpine
+    volumes: ["./backend/scripts/setup_neon_runtime_role.sql:/role.sql:ro"]
+    environment:
+      PGPASSWORD: local-owner
+    command: >-
+      sh -c "sed 's/<STRONG_RUNTIME_PASSWORD>/local-runtime/' /role.sql
+      | psql -q -h db -U postgres -d aegisci -v ON_ERROR_STOP=1"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    <<: *backend
+    depends_on:
+      role: { condition: service_completed_successfully }
+
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:${AEGISCI_PORT:-8080}:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db:
