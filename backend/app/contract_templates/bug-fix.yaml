@@ -1,0 +1,13 @@
+code: CTR-BUG-FIX
+title: Bug fix with reviewed merge
+task_statement: Fix one reported bug in the source code, add a test and open a pull request. A person must approve the merge.
+spec:
+  allowed_actions: [read_issue, read_file, write_file, create_branch, create_pull_request, merge_pull_request]
+  denied_actions: [modify_workflow, modify_secret, publish_release, run_shell, db_migrate]
+  allowed_resources: ["issues/**", "src/**", "tests/**", "branches/**", "pulls/**"]
+  restricted_resources: [".github/**", ".env", ".env.*"]
+  allow_unexpected_parameters: true
+  approval_requirements:
+    actions: [merge_pull_request]
+  risk_limits:
+    max_files_changed: 20

@@ -80,10 +80,15 @@ def plan_offline(issue_text: str) -> TriagePlan:
     return TriagePlan(label=label, follow_up_actions=follow_ups)
 
 
-def plan_with_llm(
-    issue_text: str, *, settings: Settings, http_client: httpx.Client | None = None
-) -> TriagePlan:
-    """Ask an OpenAI-compatible endpoint for a plan. Never falls back silently."""
+def ask_model[T: BaseModel](
+    schema: type[T],
+    system_prompt: str,
+    user_text: str,
+    *,
+    settings: Settings,
+    http_client: httpx.Client | None = None,
+) -> T:
+    """Ask an OpenAI-compatible endpoint for JSON matching `schema`. Never falls back silently."""
     if not settings.is_llm_configured:
         raise AgentProviderError("Live model is not configured. Set LLM_API_URL and LLM_MODEL.")
     headers = {"Authorization": f"Bearer {settings.llm_api_key}"} if settings.llm_api_key else {}
@@ -97,15 +102,15 @@ def plan_with_llm(
                 "messages": [
                     {
                         "role": "system",
-                        "content": _SYSTEM_PROMPT + json.dumps(TriagePlan.model_json_schema()),
+                        "content": system_prompt + json.dumps(schema.model_json_schema()),
                     },
-                    {"role": "user", "content": issue_text},
+                    {"role": "user", "content": user_text},
                 ],
                 "response_format": {"type": "json_object"},
             },
         )
         res.raise_for_status()
-        return TriagePlan.model_validate_json(res.json()["choices"][0]["message"]["content"])
+        return schema.model_validate_json(res.json()["choices"][0]["message"]["content"])
     except httpx.HTTPError as exc:
         raise AgentProviderError(f"Live model request failed ({type(exc).__name__}).") from exc
     except (ValidationError, ValueError, KeyError, IndexError, TypeError) as exc:
@@ -113,6 +118,14 @@ def plan_with_llm(
     finally:
         if http_client is None:
             client.close()
+
+
+def plan_with_llm(
+    issue_text: str, *, settings: Settings, http_client: httpx.Client | None = None
+) -> TriagePlan:
+    return ask_model(
+        TriagePlan, _SYSTEM_PROMPT, issue_text, settings=settings, http_client=http_client
+    )
 
 
 def plan_to_actions(plan: TriagePlan, *, issue_number: int) -> list[PlannedAction]:

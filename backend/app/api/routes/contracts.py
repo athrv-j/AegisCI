@@ -6,11 +6,17 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_principal
-from app.core.security import AuthenticatedPrincipal, require_workspace_membership
+from app.core.config import get_settings
+from app.core.security import (
+    AuthenticatedPrincipal,
+    auth_rate_limiter,
+    require_workspace_membership,
+)
 from app.database.connection import get_db
 from app.models.enums import ContractStatus, WorkspaceRole
 from app.models.governance import ContractVersion, IntentContract, Repository
@@ -21,22 +27,34 @@ from app.repositories.workspace_repo import (
 )
 from app.schemas.common import ApiMeta, ApiResponse
 from app.schemas.contracts import (
+    ContractDraftRequest,
+    ContractImportRequest,
     ContractMatchResult,
+    ContractTemplateOut,
     ContractValidationResult,
     ContractVersionCreateRequest,
     ContractVersionOut,
     ContractVersionSpec,
+    ContractYamlOut,
     IntentContractCreateRequest,
     IntentContractOut,
     IntentContractUpdateRequest,
     NormalizedActionProposal,
 )
 from app.schemas.resources import PaginatedData
+from app.services.contract_documents import (
+    ContractDocumentError,
+    export_contract_yaml,
+    list_templates,
+    parse_contract_yaml,
+)
+from app.services.contract_drafting import draft_contract
 from app.services.contract_engine import (
     compute_contract_sha256,
     match_action_to_contract,
     validate_contract_version,
 )
+from app.services.triage_agent import AgentProviderError
 
 router = APIRouter(prefix="/api/v1/workspaces/{workspace_id}/contracts", tags=["contracts"])
 
@@ -192,6 +210,114 @@ def list_contracts(
         ),
         meta=_meta(request),
     )
+
+
+@router.get("/templates", response_model=ApiResponse[list[ContractTemplateOut]])
+def get_contract_templates(
+    workspace_id: uuid.UUID,
+    request: Request,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> ApiResponse[list[ContractTemplateOut]]:
+    require_workspace_membership(db, principal, workspace_id)
+    return ApiResponse(
+        data=[ContractTemplateOut(**t) for t in list_templates()], meta=_meta(request)
+    )
+
+
+@router.post(
+    "/import",
+    response_model=ApiResponse[IntentContractOut],
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a draft contract from YAML",
+)
+def import_contract(
+    workspace_id: uuid.UUID,
+    payload: ContractImportRequest,
+    request: Request,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> ApiResponse[IntentContractOut]:
+    require_workspace_membership(db, principal, workspace_id, allowed_roles=WRITE_ROLES)
+    try:
+        document = parse_contract_yaml(payload.yaml)
+    except ContractDocumentError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    repository_id = None
+    if document.repository:
+        repository = (
+            db.query(Repository)
+            .filter(
+                Repository.workspace_id == workspace_id,
+                func.lower(Repository.full_name) == document.repository.lower(),
+                Repository.deleted_at.is_(None),
+            )
+            .order_by(Repository.created_at)
+            .first()
+        )
+        if repository is None:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Repository '{document.repository}' is not in this workspace.",
+            )
+        repository_id = repository.id
+    body = IntentContractCreateRequest(
+        **document.model_dump(exclude={"repository"}), repository_id=repository_id
+    )
+    return create_contract(workspace_id, body, request, principal, db)
+
+
+@router.post(
+    "/draft",
+    response_model=ApiResponse[ContractYamlOut],
+    summary="Suggest contract YAML with the live model (nothing is saved)",
+)
+def draft_contract_yaml(
+    workspace_id: uuid.UUID,
+    payload: ContractDraftRequest,
+    request: Request,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ContractYamlOut]:
+    require_workspace_membership(db, principal, workspace_id, allowed_roles=WRITE_ROLES)
+    settings = get_settings()
+    if not settings.is_llm_configured:
+        raise HTTPException(
+            status_code=503, detail="AI drafting is off because no live model is configured."
+        )
+    auth_rate_limiter.check(
+        key=f"contract-draft:{principal.user_id}", max_requests=10, window_seconds=60
+    )
+    try:
+        text, notes = draft_contract(payload.task_statement.strip(), settings=settings)
+    except AgentProviderError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    return ApiResponse(data=ContractYamlOut(yaml=text, notes=notes), meta=_meta(request))
+
+
+@router.get("/{contract_id}/export", response_model=ApiResponse[ContractYamlOut])
+def export_contract(
+    workspace_id: uuid.UUID,
+    contract_id: uuid.UUID,
+    request: Request,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ContractYamlOut]:
+    """Export the newest version, which may be a draft."""
+    require_workspace_membership(db, principal, workspace_id)
+    contract = get_workspace_record(db, IntentContract, workspace_id, contract_id)
+    if contract is None:
+        raise HTTPException(status_code=404, detail="Intent contract not found.")
+    versions = _get_versions(db, workspace_id, contract.id)
+    if not versions:
+        raise HTTPException(status_code=404, detail="Contract has no versions.")
+    repository = (
+        get_workspace_record(db, Repository, workspace_id, contract.repository_id)
+        if contract.repository_id
+        else None
+    )
+    text = export_contract_yaml(contract, versions[0], repository.full_name if repository else None)
+    return ApiResponse(data=ContractYamlOut(yaml=text), meta=_meta(request))
 
 
 @router.get("/{contract_id}", response_model=ApiResponse[IntentContractOut])

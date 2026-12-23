@@ -89,6 +89,25 @@ class ContractVersionCreateRequest(BaseModel):
     spec: ContractVersionSpec | None = None
 
 
+class ContractImportRequest(BaseModel):
+    yaml: str = Field(min_length=1, max_length=20_000)
+
+
+class ContractDraftRequest(BaseModel):
+    task_statement: str = Field(min_length=5, max_length=4000)
+
+
+class ContractTemplateOut(BaseModel):
+    id: str
+    title: str
+    yaml: str
+
+
+class ContractYamlOut(BaseModel):
+    yaml: str
+    notes: list[str] = Field(default_factory=list)
+
+
 class ContractValidationIssue(BaseModel):
     field: str
     code: str

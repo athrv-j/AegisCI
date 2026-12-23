@@ -1,0 +1,12 @@
+code: CTR-ISSUE-TRIAGE
+title: Issue triage only
+task_statement: Read issue reports and add labels. Do not modify workflows, change secrets or publish releases.
+spec:
+  allowed_actions: [read_issue, add_label]
+  denied_actions: [modify_workflow, modify_secret, publish_release, run_shell]
+  allowed_resources: ["issues/**"]
+  restricted_resources: [".github/**"]
+  parameter_constraints:
+    label:
+      type: string
+      allowed_values: [bug, documentation, enhancement]

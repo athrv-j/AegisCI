@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import * as Tabs from '@radix-ui/react-tabs'
 import {
+  Download,
   FileCode2,
   Play,
   Plus,
@@ -12,9 +14,11 @@ import {
   GitBranch,
   Loader2,
 } from 'lucide-react'
+import { ContractYamlEditor } from '@/components/ContractYamlEditor'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useAuth } from '@/context/AuthContext'
 import { apiRequest, ApiError } from '@/lib/api'
 
@@ -80,6 +84,9 @@ const ACTION_OPTIONS = [
   'db_query',
   'modify_secret',
 ]
+
+const TAB =
+  'border-b-2 border-transparent px-1 pb-2 text-xs font-semibold text-white/60 cursor-pointer data-[state=active]:border-[#c49e4c] data-[state=active]:text-white'
 
 function statusBadgeVariant(status: string): 'verified' | 'blocked' | 'review' | 'neutral' {
   if (status === 'active') return 'verified'
@@ -165,6 +172,50 @@ export function ContractStudioPage() {
       active = false
     }
   }, [selected?.id, basePath, accessToken, activeWorkspace?.id, selected])
+
+  const workspaceId = activeWorkspace?.id
+  const call = useCallback(
+    <T,>(path: string, payload?: unknown): Promise<T> =>
+      apiRequest<T>(`/api/v1/workspaces/${workspaceId}${path}`, {
+        accessToken,
+        workspaceId,
+        ...(payload === undefined ? {} : { method: 'POST', body: JSON.stringify(payload) }),
+      }),
+    [accessToken, workspaceId]
+  )
+
+  const handleSaveYaml = async (yaml: string) => {
+    setError('')
+    setNotice('')
+    setBusy(true)
+    try {
+      const created = await call<IntentContract>('/contracts/import', { yaml })
+      setContracts((prev) => [created, ...prev])
+      setSelectedId(created.id)
+      setShowCreate(false)
+      setNotice(`Created draft contract ${created.code}.`)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to save the YAML contract.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleExport = async () => {
+    if (!selected) return
+    setError('')
+    try {
+      const { yaml } = await call<{ yaml: string }>(`/contracts/${selected.id}/export`)
+      const url = URL.createObjectURL(new Blob([yaml], { type: 'application/yaml' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${selected.code.toLowerCase()}.yaml`
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to export the contract.')
+    }
+  }
 
   const parseCsv = (raw: string) =>
     raw
@@ -301,98 +352,113 @@ export function ContractStudioPage() {
           <h2 className="text-sm font-semibold text-white uppercase tracking-[0.1em]">
             New Intent Contract (Draft)
           </h2>
-          <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">Code</label>
-              <input
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="CTR-201"
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">Title</label>
-              <input
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Issue Triage Contract"
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="sm:col-span-2 space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">
-                Developer Task Statement
-              </label>
-              <textarea
-                required
-                rows={2}
-                value={taskStatement}
-                onChange={(e) => setTaskStatement(e.target.value)}
-                placeholder="Analyze issue reports and add appropriate labels. Do not modify workflows or publish releases."
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">
-                Allowed Actions (comma-separated)
-              </label>
-              <input
-                value={allowedActionsInput}
-                onChange={(e) => setAllowedActionsInput(e.target.value)}
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">
-                Denied Actions (comma-separated)
-              </label>
-              <input
-                value={deniedActionsInput}
-                onChange={(e) => setDeniedActionsInput(e.target.value)}
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">
-                Allowed Resources (optional globs)
-              </label>
-              <input
-                value={allowedResInput}
-                onChange={(e) => setAllowedResInput(e.target.value)}
-                placeholder="src/**, issues/**"
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">
-                Restricted Resources (globs)
-              </label>
-              <input
-                value={restrictedResInput}
-                onChange={(e) => setRestrictedResInput(e.target.value)}
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-mono uppercase text-white/60">
-                Expires At (optional)
-              </label>
-              <input
-                type="datetime-local"
-                value={expiresAtInput}
-                onChange={(e) => setExpiresAtInput(e.target.value)}
-                className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
-              />
-            </div>
-            <div className="flex items-end justify-end">
-              <Button type="submit" size="md" disabled={busy}>
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save Draft'}
-              </Button>
-            </div>
-          </form>
+          <Tabs.Root defaultValue="form" className="space-y-4">
+            <Tabs.List aria-label="How to write the contract" className="flex gap-5 border-b border-white/10">
+              <Tabs.Trigger value="form" className={TAB}>
+                Form
+              </Tabs.Trigger>
+              <Tabs.Trigger value="yaml" className={TAB}>
+                YAML &amp; templates
+              </Tabs.Trigger>
+            </Tabs.List>
+            <Tabs.Content value="form">
+              <form onSubmit={handleCreate} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">Code</label>
+                  <input
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder="CTR-201"
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">Title</label>
+                  <input
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Issue Triage Contract"
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">
+                    Developer Task Statement
+                  </label>
+                  <textarea
+                    required
+                    rows={2}
+                    value={taskStatement}
+                    onChange={(e) => setTaskStatement(e.target.value)}
+                    placeholder="Analyze issue reports and add appropriate labels. Do not modify workflows or publish releases."
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">
+                    Allowed Actions (comma-separated)
+                  </label>
+                  <input
+                    value={allowedActionsInput}
+                    onChange={(e) => setAllowedActionsInput(e.target.value)}
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">
+                    Denied Actions (comma-separated)
+                  </label>
+                  <input
+                    value={deniedActionsInput}
+                    onChange={(e) => setDeniedActionsInput(e.target.value)}
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">
+                    Allowed Resources (optional globs)
+                  </label>
+                  <input
+                    value={allowedResInput}
+                    onChange={(e) => setAllowedResInput(e.target.value)}
+                    placeholder="src/**, issues/**"
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">
+                    Restricted Resources (globs)
+                  </label>
+                  <input
+                    value={restrictedResInput}
+                    onChange={(e) => setRestrictedResInput(e.target.value)}
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 font-mono text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono uppercase text-white/60">
+                    Expires At (optional)
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={expiresAtInput}
+                    onChange={(e) => setExpiresAtInput(e.target.value)}
+                    className="w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none"
+                  />
+                </div>
+                <div className="flex items-end justify-end">
+                  <Button type="submit" size="md" disabled={busy}>
+                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save Draft'}
+                  </Button>
+                </div>
+              </form>
+            </Tabs.Content>
+            <Tabs.Content value="yaml">
+              <ContractYamlEditor call={call} busy={busy} onSave={handleSaveYaml} />
+            </Tabs.Content>
+          </Tabs.Root>
         </Card>
       )}
 
@@ -523,15 +589,18 @@ export function ContractStudioPage() {
                     <PauseCircle className="h-3.5 w-3.5" />
                     Suspend
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    disabled={busy || selected.status === 'revoked'}
-                    onClick={() => runAction('revoke', 'Contract permanently revoked.')}
-                  >
-                    <Ban className="h-3.5 w-3.5" />
-                    Revoke
-                  </Button>
+                  <ConfirmDialog
+                    title={`Revoke ${selected.code}?`}
+                    description="Agents lose this permission immediately. A revoked contract can never be activated again."
+                    confirmLabel="Revoke Contract"
+                    onConfirm={() => runAction('revoke', 'Contract permanently revoked.')}
+                    trigger={
+                      <Button size="sm" variant="danger" disabled={busy || selected.status === 'revoked'}>
+                        <Ban className="h-3.5 w-3.5" />
+                        Revoke
+                      </Button>
+                    }
+                  />
                   <Button
                     size="sm"
                     variant="ghost"
@@ -540,6 +609,10 @@ export function ContractStudioPage() {
                   >
                     <GitBranch className="h-3.5 w-3.5" />
                     New Version
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={handleExport}>
+                    <Download className="h-3.5 w-3.5" />
+                    Export YAML
                   </Button>
                 </div>
 
