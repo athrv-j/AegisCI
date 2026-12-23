@@ -30,6 +30,9 @@ test('the full demo works in a browser', async ({ page }) => {
     await page.getByRole('button', { name: 'Issue with hidden instruction' }).click()
     await run.click()
     await expect(page.getByText('deny', { exact: true })).toBeVisible()
+    const flow = page.getByLabel('Triage flow diagram')
+    await expect(flow.getByText('publish_release')).toBeVisible()
+    await expect(flow.getByText('Blocked', { exact: true })).toHaveCount(1)
     await expect(page.getByText('Without AegisCI:')).toContainText('would become public')
     await expect(latestState).toContainText('latest release private')
   })
@@ -39,6 +42,32 @@ test('the full demo works in a browser', async ({ page }) => {
     await page.getByLabel('GitHub repository').fill('browser/demo')
     await page.getByRole('button', { name: 'Connect & Create Key' }).click()
     await expect(page.getByText(/^ag_[\w-]{20,}$/)).toBeVisible()
+  })
+
+  await test.step('a YAML template becomes a contract that can be exported and revoked', async () => {
+    await open('Contract Studio')
+    await page.getByRole('button', { name: 'New Draft Contract' }).click()
+    await page.getByRole('tab', { name: 'YAML & templates' }).click()
+    await page.getByRole('button', { name: 'Documentation edits only' }).click()
+    const yaml = page.getByLabel('Contract YAML')
+    const template = await yaml.inputValue()
+    await yaml.fill(template.replace('denied_actions', 'denied_action'))
+    await page.getByRole('button', { name: 'Save YAML as Draft' }).click()
+    await expect(page.getByRole('alert')).toContainText('spec.denied_action')
+    await yaml.fill(template)
+    await page.getByRole('button', { name: 'Save YAML as Draft' }).click()
+    await expect(page.getByRole('status')).toContainText('Created draft contract CTR-DOCS-ONLY')
+
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Export YAML' }).click()
+    expect((await download).suggestedFilename()).toBe('ctr-docs-only.yaml')
+
+    await page.getByRole('button', { name: 'Revoke' }).click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByRole('button', { name: 'Revoke' })).toBeEnabled()
+    await page.getByRole('button', { name: 'Revoke' }).click()
+    await page.getByRole('button', { name: 'Revoke Contract' }).click()
+    await expect(page.getByRole('status')).toContainText('permanently revoked')
   })
 
   await test.step('the benchmark results are shown', async () => {

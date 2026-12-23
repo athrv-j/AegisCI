@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Loader2, Play, ShieldCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { useAuth } from '@/context/AuthContext'
 import { apiRequest, ApiError } from '@/lib/api'
+
+const TriageFlow = lazy(() => import('@/components/TriageFlow'))
 
 const DEMO = {
   repo: 'demo/orbit',
@@ -57,7 +59,7 @@ interface TriageStep {
   applied_in_sandbox: boolean
 }
 
-interface TriageRun {
+export interface TriageRun {
   run_ref: string
   agent_provider: string
   issue: { number: number }
@@ -336,6 +338,9 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
 
       {run && (
         <div className="space-y-2 pt-3 border-t border-white/10" aria-live="polite">
+          <Suspense fallback={<p className="text-xs text-white/60">Loading diagram…</p>}>
+            <TriageFlow run={run} />
+          </Suspense>
           {run.steps.map((s) => (
             <div key={s.proposal_id} className="border border-white/12 bg-[#00171a] px-4 py-3 text-xs space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-3">
