@@ -394,13 +394,6 @@ export function LandingPage() {
                   Open Security Console
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                <Link
-                  to="/design-system"
-                  onClick={() => setMenuOpen(false)}
-                  className="text-white/60 hover:text-white transition-colors"
-                >
-                  Design System
-                </Link>
               </div>
               <span className="text-white/40">Trust the Developer. Verify the Agent.</span>
             </div>
@@ -1032,12 +1025,6 @@ export function LandingPage() {
                 >
                   Launch Console
                   <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/design-system"
-                  className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70 border-b border-white/35 pb-1 hover:text-white hover:border-white transition-colors"
-                >
-                  Design System
                 </Link>
               </div>
             </div>
