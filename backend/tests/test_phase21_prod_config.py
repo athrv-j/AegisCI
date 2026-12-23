@@ -91,6 +91,12 @@ def test_cookie_csrf_origin_check_and_xff_rate_limit_protection(monkeypatch: pyt
 
     monkeypatch.setenv("APP_ENV", "production")
     monkeypatch.setenv("APP_DEBUG", "false")
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql://aegisci_runtime:dummy@ep-x-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require",
+    )
+    monkeypatch.delenv("DIRECT_DATABASE_URL", raising=False)
+    monkeypatch.setenv("EXECUTION_ENABLED", "false")
     monkeypatch.setenv("AUTH_COOKIE_SECURE", "true")
     monkeypatch.setenv("AUTH_COOKIE_SAMESITE", "none")
     monkeypatch.setenv("CORS_ORIGINS", "https://app.aegisci.example")
@@ -120,6 +126,12 @@ def test_cookie_csrf_origin_check_and_xff_rate_limit_protection(monkeypatch: pyt
 def test_security_response_headers_present(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "production")
     monkeypatch.setenv("APP_DEBUG", "false")
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql://aegisci_runtime:dummy@ep-x-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require",
+    )
+    monkeypatch.delenv("DIRECT_DATABASE_URL", raising=False)
+    monkeypatch.setenv("EXECUTION_ENABLED", "false")
     monkeypatch.setenv("AUTH_COOKIE_SECURE", "true")
     monkeypatch.setenv("CORS_ORIGINS", "https://app.aegisci.example")
     monkeypatch.setenv("JWT_SECRET_KEY", "x" * 48)
