@@ -8,11 +8,11 @@ interface BadgeProps {
 }
 
 const DOT_COLOR = {
-  verified: 'bg-[#2fb37c]',
-  blocked: 'bg-[#e05d5d]',
-  review: 'bg-[#e0a63b]',
-  neutral: 'bg-[#8a939a]',
-  violet: 'bg-[#68cad4]',
+  verified: 'bg-[#0d8a5a]',
+  blocked: 'bg-[#c9342c]',
+  review: 'bg-[#d97706]',
+  neutral: 'bg-[#6c7680]',
+  violet: 'bg-[#1b7f8e]',
 }
 
 export function Badge({ children, variant = 'neutral', className }: BadgeProps) {
@@ -21,11 +21,11 @@ export function Badge({ children, variant = 'neutral', className }: BadgeProps) 
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize tracking-[-0.005em] border',
         {
-          'bg-[#2fb37c]/10 text-[#72d9ad] border-[#2fb37c]/22': variant === 'verified',
-          'bg-[#e05d5d]/10 text-[#f09b9b] border-[#e05d5d]/22': variant === 'blocked',
-          'bg-[#e0a63b]/10 text-[#f2cb7e] border-[#e0a63b]/22': variant === 'review',
-          'bg-white/[0.04] text-[#b4bcc2] border-white/[0.09]': variant === 'neutral',
-          'bg-[#2f94a0]/12 text-[#87cad1] border-[#2f94a0]/28': variant === 'violet',
+          'bg-[#ecfdf3] text-[#067647] border-[#abefc6]': variant === 'verified',
+          'bg-[#fef3f2] text-[#b42318] border-[#fecdca]': variant === 'blocked',
+          'bg-[#fffaeb] text-[#b54708] border-[#fedf89]': variant === 'review',
+          'bg-[#f2f4f7] text-[#344054] border-[#e2e6ec]': variant === 'neutral',
+          'bg-[#eef8f9] text-[#0e606c] border-[#b8e3e8]': variant === 'violet',
         },
         className
       )}

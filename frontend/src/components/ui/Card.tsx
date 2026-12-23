@@ -15,15 +15,15 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-xl transition-[border-color,background-color,box-shadow] duration-200',
+        'rounded-2xl transition-[border-color,box-shadow] duration-200',
         {
-          'bg-[#0f1214] border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] hover:border-white/[0.13]':
+          'bg-white border border-[#0a0d0e]/[0.08] shadow-[0_1px_2px_rgba(10,13,14,0.04),0_8px_24px_-16px_rgba(10,13,14,0.08)] hover:border-[#0a0d0e]/[0.14]':
             variant === 'default',
-          'bg-[#15191c] border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_48px_rgba(0,0,0,0.42)]':
+          'bg-white border border-[#0a0d0e]/[0.1] shadow-[0_12px_36px_-12px_rgba(10,13,14,0.14)]':
             variant === 'elevated',
-          'bg-[#0f1214]/80 backdrop-blur-xl border border-white/[0.08] hover:border-white/[0.14]':
+          'bg-white/80 backdrop-blur-md border border-[#0a0d0e]/[0.08]':
             variant === 'glass',
-          'bg-transparent border border-white/[0.09] hover:border-white/[0.18]':
+          'bg-transparent border border-[#0a0d0e]/[0.1] hover:border-[#1b7f8e]/45':
             variant === 'bordered',
         },
         {

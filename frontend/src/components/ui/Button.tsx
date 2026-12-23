@@ -12,15 +12,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-lg font-medium tracking-[-0.005em] transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f94a0]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b0c]',
+          'inline-flex items-center justify-center gap-2 rounded-[10px] font-medium tracking-[-0.005em] transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1b7f8e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f3f4f6]',
           {
-            'bg-[#f2f4f5] text-[#090b0c] hover:bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] active:scale-[0.985]':
+            'aegis-dark-pill bg-[#002125] text-white hover:bg-[#0a363c] shadow-[0_1px_2px_rgba(0,33,37,0.2)] active:scale-[0.985]':
               variant === 'primary',
-            'bg-[#15191c] text-[#e4e7e9] border border-white/[0.1] hover:border-white/[0.2] hover:bg-[#1b2024]':
+            'bg-white text-[#0b0f12] border border-[#0a0d0e]/[0.13] hover:bg-[#f7f8fa] hover:border-[#0a0d0e]/[0.22] shadow-[0_1px_2px_rgba(10,13,14,0.04)]':
               variant === 'secondary',
-            'text-[#9ca3a8] hover:text-white hover:bg-white/[0.05]':
+            'text-[#4b5659] hover:text-[#0b0f12] hover:bg-[#0a0d0e]/[0.05]':
               variant === 'ghost',
-            'bg-[#e05d5d]/12 text-[#f09b9b] border border-[#e05d5d]/25 hover:bg-[#e05d5d]/20':
+            'bg-[#fef3f2] text-[#b42318] border border-[#fecdca] hover:bg-[#fee4e2]':
               variant === 'danger',
           },
           {
