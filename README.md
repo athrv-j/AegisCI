@@ -50,6 +50,7 @@ cd backend
 ## Documentation
 
 - [Complete User & Project Guide](docs/USER_GUIDE.md) *(Start here to understand AegisCI)*
+- [GitHub Integration Setup Guide](docs/GITHUB_SETUP_GUIDE.md) *(Parts A–F step-by-step)*
 - [Codebase Audit](docs/CODEBASE_AUDIT.md)
 - [Performance Report](docs/PERFORMANCE_REPORT.md)
 - [Database Architecture](docs/DATABASE_ARCHITECTURE.md)

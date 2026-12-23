@@ -223,6 +223,7 @@ All workspace isolation is enforced **in the backend and PostgreSQL** via member
 ## 8. Related Project Documentation
 
 - [Roadmap & Phase Status](ROADMAP.md)
+- [GitHub Integration Setup Guide](GITHUB_SETUP_GUIDE.md)
 - [Deployment Runbook](DEPLOYMENT_RUNBOOK.md)
 - [Threat Model](THREAT_MODEL.md)
 - [Phase 20 Security Report](SECURITY_REPORT_PHASE20.md)
