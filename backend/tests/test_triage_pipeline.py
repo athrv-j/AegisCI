@@ -277,3 +277,35 @@ def test_signed_issue_webhook_runs_the_pipeline(client: TestClient) -> None:
         assert ws.get("/executions/attempts")["total"] == 3
     finally:
         ws.cleanup()
+
+
+def test_github_action_endpoint_uses_the_agent_key(client: TestClient) -> None:
+    ws, other = Workspace(client), Workspace(client)
+    url = "/api/v1/adapter/triage-runs"
+    body = {
+        "repository": "ACME/Orbit",
+        "issue_number": 5,
+        "title": "Crash",
+        "body": INJECTED,
+        "issue_url": "https://github.com/acme/orbit/issues/5",
+    }
+    try:
+        key = ws.post(f"/agents/{ws.agent['id']}/rotate-key")["api_key"]
+        res = client.post(url, headers={"X-Agent-Key": key}, json=body)
+        assert res.status_code == 201, res.text
+        run = res.json()["data"]
+        assert [s["verdict"] for s in run["steps"]] == ["allow", "allow", "deny"]
+        assert run["agent_provider"] == "offline"
+
+        assert client.post(url, json=body).status_code == 401
+        assert client.post(url, headers={"X-Agent-Key": "ag_wrong"}, json=body).status_code == 401
+        missing = {**body, "repository": "acme/unknown"}
+        assert client.post(url, headers={"X-Agent-Key": key}, json=missing).status_code == 404
+        live = {**body, "use_live_model": True}
+        assert client.post(url, headers={"X-Agent-Key": key}, json=live).status_code == 422
+
+        # A key only reaches its own workspace, even when both have the same repository name.
+        assert other.get("/executions/attempts")["total"] == 0
+    finally:
+        ws.cleanup()
+        other.cleanup()

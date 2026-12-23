@@ -59,6 +59,10 @@ cd backend
 - [Deployment Runbook](docs/DEPLOYMENT_RUNBOOK.md)
 - [Roadmap](docs/ROADMAP.md)
 
+## GitHub Action Demo
+
+[`github-action/`](github-action/action.yml) sends each new GitHub issue to AegisCI and reports which agent actions were allowed or blocked. It never writes to GitHub. [`demo-repo/`](demo-repo/README.md) is a ready-to-copy demo repository with one normal and one malicious issue, plus setup steps.
+
 ## Current Status
 
 - **Frontend:** All 12 console modules live and connected to FastAPI APIs (`Overview`, `Contract Studio`, `Agent Lab`, `Policy Engine`, `Provenance`, `Intent Drift`, `Digital Twin`, `Execution Gateway`, `Approval Center`, `Audit Explorer`, `GitHub Integration`, `Settings`).
