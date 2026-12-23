@@ -1,0 +1,58 @@
+"""Central model registry — imports all 14 tables so Alembic detects full metadata."""
+
+from app.models.governance import (
+    Agent,
+    ContractVersion,
+    IntentContract,
+    PolicyRule,
+    Repository,
+)
+from app.models.identity import RefreshToken, User, Workspace, WorkspaceMember
+from app.models.runtime import (
+    ActionProposal,
+    ApprovalEvent,
+    ApprovalRequest,
+    AuditReceipt,
+    ExecutionAttempt,
+    ExecutionEvent,
+    GitHubInstallation,
+    GitHubRepositoryConnection,
+    GitHubWebhookDelivery,
+    IntegrationConnection,
+    IntentDriftAssessment,
+    IntentVerification,
+    PolicyRuleAuditLog,
+    ProvenanceRecord,
+    SecurityDecision,
+    TwinSimulationRun,
+    TwinSnapshot,
+)
+
+__all__ = [
+    "User",
+    "Workspace",
+    "WorkspaceMember",
+    "RefreshToken",
+    "Agent",
+    "Repository",
+    "IntentContract",
+    "ContractVersion",
+    "PolicyRule",
+    "ActionProposal",
+    "ProvenanceRecord",
+    "SecurityDecision",
+    "ApprovalRequest",
+    "ApprovalEvent",
+    "AuditReceipt",
+    "IntegrationConnection",
+    "IntentVerification",
+    "PolicyRuleAuditLog",
+    "TwinSnapshot",
+    "TwinSimulationRun",
+    "IntentDriftAssessment",
+    "ExecutionAttempt",
+    "ExecutionEvent",
+    "GitHubInstallation",
+    "GitHubRepositoryConnection",
+    "GitHubWebhookDelivery",
+]

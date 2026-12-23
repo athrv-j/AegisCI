@@ -1,0 +1,53 @@
+# Optional Render Blueprint for AegisCI FastAPI Backend (co-located in ohio / us-east-2 with Neon).
+# DO NOT add secret values here — set all `sync: false` vars in the Render dashboard.
+services:
+  - type: web
+    name: aegisci-api
+    runtime: docker
+    region: ohio
+    plan: starter
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      # Set to "none" when frontend (Vercel) and backend (Render) are on different domains;
+      # keep "lax" when using same-site custom subdomains (e.g. app.example.com + api.example.com).
+      - key: AUTH_COOKIE_SAMESITE
+        value: "none"
+      - key: FORWARDED_ALLOW_IPS
+        value: "127.0.0.1"
+      - key: EXECUTION_ENABLED
+        value: "false"
+      - key: EXECUTION_ALLOWED_ACTIONS
+        value: ""
+      - key: EXECUTION_ALLOWED_TARGETS
+        value: ""
+      - key: DB_SSL_MODE
+        value: require
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_APP_SLUG
+        sync: false
+      - key: GITHUB_APP_PRIVATE_KEY
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: CREDENTIALS_ENCRYPTION_KEY
+        sync: false

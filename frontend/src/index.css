@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+/* ─── Gilroy Font Family (from OQO design assets) ─── */
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Extrabold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ─── OQO × AegisCI Design Tokens ─── */
+@theme {
+  --font-sans: "Gilroy", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Studio Silver & Paper */
+  --color-studio: #c8c9cb;
+  --color-studio-light: #d6d7d9;
+  --color-studio-paper: #e4e6e7;
+  --color-ink: #050707;
+  --color-ink-soft: #262e30;
+  --color-ink-muted: #4b5659;
+
+  /* OQO Teal Atmosphere & Deep Petrol (from oqo.fig meta.json #002125) */
+  --color-petrol-950: #00171a;
+  --color-petrol-900: #002125;
+  --color-petrol-800: #073136;
+  --color-petrol-700: #0d454c;
+  --color-aqua-600: #1b7f8e;
+  --color-aqua-500: #2f94a0;
+  --color-aqua-400: #55b0ba;
+  --color-aqua-300: #87cad1;
+  --color-aqua-200: #b7e6eb;
+
+  /* Backwards-compatible semantic aliases for console screens */
+  --color-obsidian: #00171a;
+  --color-navy-950: #002125;
+  --color-navy-900: #073136;
+  --color-navy-850: #0b3a40;
+  --color-navy-800: #114950;
+  --color-electric: #2f94a0;
+  --color-electric-bright: #68cad4;
+  --color-electric-deep: #1b7f8e;
+  --color-violet-accent: #1b7f8e;
+  --color-violet-soft: #87cad1;
+}
+
+:root {
+  --oqo-silver: #c8c9cb;
+  --oqo-silver-light: #d8d9db;
+  --oqo-paper: #e4e6e7;
+  --oqo-ink: #050707;
+  --oqo-petrol: #002125;
+  --oqo-petrol-deep: #00171a;
+  --oqo-teal: #2f94a0;
+  --oqo-cyan: #68cad4;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-family: "Gilroy", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: var(--oqo-silver);
+    color: var(--oqo-ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--oqo-silver);
+    color: var(--oqo-ink);
+  }
+}
+
+/* Continuous ambient motion for Blender sculpture renders (Sections 01 & 02) */
+@keyframes oqoFloatSphere {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1.05);
+  }
+  50% {
+    transform: translateY(-14px) rotate(6deg) scale(1.08);
+  }
+}
+
+@keyframes oqoDriftSwarm {
+  0%, 100% {
+    transform: translate3d(-2%, 0, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.13);
+  }
+}
+
+.oqo-sphere-ambient {
+  animation: oqoFloatSphere 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.oqo-swarm-ambient {
+  animation: oqoDriftSwarm 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Signature OQO Radial Teal Studio Atmosphere */
+.oqo-studio-canvas {
+  background-color: #c8c9cb;
+  background-image:
+    radial-gradient(
+      62% 76% at 32% 48%,
+      rgba(56, 146, 156, 0.72) 0%,
+      rgba(90, 169, 178, 0.48) 32%,
+      rgba(154, 194, 199, 0.22) 60%,
+      rgba(200, 201, 203, 0) 85%
+    ),
+    radial-gradient(
+      46% 52% at 30% 92%,
+      rgba(48, 126, 136, 0.42) 0%,
+      rgba(110, 160, 166, 0.14) 52%,
+      rgba(200, 201, 203, 0) 82%
+    ),
+    linear-gradient(115deg, #b8c2c4 0%, #c8c9cb 48%, #d2d3d5 100%);
+}
+
+/* Subtle horizontal pill glass lip */
+.oqo-pill-frame {
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 33, 37, 0.08) 0%,
+    rgba(255, 255, 255, 0.12) 45%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 33, 37, 0.06),
+    inset 0 12px 36px rgba(0, 33, 37, 0.08);
+}
+
+/* Console hairline surface */
+.surface-glass {
+  background: rgba(0, 33, 37, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(135, 202, 209, 0.16);
+}
+
+/* Swiss architectural grid (subtle, light) */
+.bg-oqo-hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(5, 7, 7, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 7, 7, 0.06) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #c8c9cb;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 33, 37, 0.35);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 33, 37, 0.65);
+}

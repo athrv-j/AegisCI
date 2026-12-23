@@ -1,0 +1,63 @@
+# AegisCI
+
+> **Trust the Developer. Verify the Agent.**
+
+AegisCI is an AI-agent runtime security platform that verifies proposed autonomous agent actions against developer-approved intent contracts before execution.
+
+## Repository Structure
+
+- `frontend/` — React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + React Three Fiber SPA (OQO-inspired visual identity with Gilroy typography and interactive 3D glossy bead capsule).
+- `backend/` — FastAPI + SQLAlchemy 2.x + psycopg 3 + Alembic foundation targeting **Neon PostgreSQL** (14 tables with UUID PKs, multi-tenant workspace ownership, and PostgreSQL RLS policies).
+- `docs/` — Forensic audit, performance report, database architecture, API architecture, and Neon setup guide.
+- `oqo-assets/` — Original supplied design and Blender source archive.
+
+## Quick Start
+
+### Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Build & lint:
+
+```powershell
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+### Backend (FastAPI + Neon PostgreSQL)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env  # Fill in Neon DATABASE_URL & DIRECT_DATABASE_URL
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+
+Run backend tests:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+## Documentation
+
+- [Codebase Audit](docs/CODEBASE_AUDIT.md)
+- [Performance Report](docs/PERFORMANCE_REPORT.md)
+- [Database Architecture](docs/DATABASE_ARCHITECTURE.md)
+- [API Architecture](docs/API_ARCHITECTURE.md)
+- [Neon Setup Guide](docs/NEON_SETUP.md)
+
+## Current Status
+
+- **Frontend:** All 12 console modules live and connected to FastAPI APIs (`Overview`, `Contract Studio`, `Agent Lab`, `Policy Engine`, `Provenance`, `Intent Drift`, `Digital Twin`, `Execution Gateway`, `Approval Center`, `Audit Explorer`, `GitHub Integration`, `Settings`).
+- **Backend:** FastAPI + SQLAlchemy 2.x + psycopg 3 + Alembic targeting **Neon PostgreSQL** (`27` public tables, `23` with `FORCE ROW LEVEL SECURITY`, dedicated `NOBYPASSRLS` runtime role `aegisci_runtime`, append-only audit/event grants).
+- **Security Controls:** Argon2id passwords, JWT + rotating HttpOnly refresh cookies (configurable `SameSite=lax|none` + Origin CSRF check), SHA-256 agent API keys, Fernet-encrypted GitHub installation tokens, HMAC-SHA256 webhooks with replay dedup, read-only `SECURITY DEFINER` pre-auth lookup functions (`0014_preauth_rls_lookups`), and `EXECUTION_ENABLED=false` by default.
+- **Deployment:** Docker (`backend/Dockerfile`), Render (`render.yaml`), and Vercel (`frontend/vercel.json`) artifacts prepared; see [Deployment Runbook](docs/DEPLOYMENT_RUNBOOK.md) and [Roadmap](docs/ROADMAP.md).
