@@ -195,6 +195,46 @@
   border: 1px solid rgba(135, 202, 209, 0.16);
 }
 
+/* Bespoke OQO Console atmospheric backdrop (deep petrol + subtle teal sheen + hairline grid) */
+.oqo-console-bg {
+  background-color: #00171a;
+  background-image:
+    radial-gradient(58% 48% at 14% 0%, rgba(47, 148, 160, 0.14) 0%, rgba(0, 23, 26, 0) 68%),
+    radial-gradient(46% 42% at 96% 100%, rgba(104, 202, 212, 0.08) 0%, rgba(0, 23, 26, 0) 70%),
+    linear-gradient(to right, rgba(135, 202, 209, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(135, 202, 209, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
+}
+
+/* Subtle specular depth for console instrument cards */
+.oqo-card-surface {
+  background: linear-gradient(180deg, rgba(7, 49, 54, 0.62) 0%, rgba(0, 33, 37, 0.92) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(183, 230, 235, 0.07),
+    0 12px 32px rgba(0, 8, 10, 0.28);
+}
+
+@keyframes oqoPulseLive {
+  0%, 100% {
+    opacity: 0.95;
+    box-shadow: 0 0 0 0 rgba(104, 202, 212, 0.48);
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 0 5px rgba(104, 202, 212, 0);
+  }
+}
+
+.oqo-live-dot {
+  animation: oqoPulseLive 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oqo-live-dot {
+    animation: none;
+  }
+}
+
 /* Swiss architectural grid (subtle, light) */
 .bg-oqo-hairline-grid {
   background-image:

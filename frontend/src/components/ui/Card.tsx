@@ -15,12 +15,13 @@ export function Card({
   return (
     <div
       className={cn(
-        'transition-colors duration-200',
+        'transition-[border-color,background-color,box-shadow] duration-200',
         {
-          'bg-[#002125] border border-white/10': variant === 'default',
-          'bg-[#073136] border border-white/15 shadow-[0_18px_48px_rgba(0,0,0,0.35)]':
+          'oqo-card-surface border border-white/[0.09] hover:border-[#68cad4]/28':
+            variant === 'default',
+          'bg-[#073136] border border-white/15 shadow-[inset_0_1px_0_rgba(183,230,235,0.12),0_18px_48px_rgba(0,0,0,0.38)]':
             variant === 'elevated',
-          'surface-glass': variant === 'glass',
+          'surface-glass hover:border-[#68cad4]/35': variant === 'glass',
           'bg-transparent border border-white/12 hover:border-[#68cad4]/45':
             variant === 'bordered',
         },
