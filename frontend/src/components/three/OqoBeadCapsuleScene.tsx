@@ -65,22 +65,22 @@ interface BeadSeed {
 }
 
 const VERDICT_ACCENTS: Record<VerdictMode, string[]> = {
-  allow: ['#0e8a7d', '#3db4b9', '#7be0e6', '#f2f9fa'],
-  deny: ['#b83232', '#d44c4c', '#1c2b2e', '#eef3f4'],
-  escalate: ['#c4861e', '#e0a83e', '#1a5a63', '#f5f4f0'],
+  allow: ['#b88d3a', '#d8b464', '#f2e2b6', '#faf7f0'],
+  deny: ['#b83232', '#d44c4c', '#1f1c18', '#f3eee4'],
+  escalate: ['#c4861e', '#e3b24c', '#5e4414', '#faf6ec'],
 }
 
-// Authentic OQO teal / cyan / pearl / obsidian bead palette from oqo.fig & laptop.mp4
+// Brushed metallic gold / champagne / pearl ivory / obsidian bead palette
 const OQO_BASE_COLORS = [
-  '#4ab8c4',
-  '#349fac',
-  '#6bcad4',
-  '#9be4eb',
-  '#176e7a',
-  '#0c464f',
-  '#f4f9fa',
+  '#c9a456',
+  '#b58c38',
+  '#dfc07a',
+  '#efe0b8',
+  '#8c6720',
+  '#5e4312',
+  '#f4efe4',
   '#ffffff',
-  '#041d21',
+  '#151412',
 ]
 
 function easeInOutCubic(t: number) {
@@ -331,8 +331,8 @@ function BeadSwarm({ verdict, replayKey, reducedMotion, activeFilter, tier }: Be
       <instancedMesh ref={meshRef} args={[undefined, undefined, beadCount]} frustumCulled={false}>
         <sphereGeometry args={[1, widthSegments, heightSegments]} />
         <meshPhysicalMaterial
-          roughness={0.11}
-          metalness={0.15}
+          roughness={0.1}
+          metalness={0.28}
           clearcoat={1.0}
           clearcoatRoughness={0.05}
           reflectivity={0.96}
@@ -419,7 +419,7 @@ export function OqoBeadCapsuleScene({
       <img
         src="/assets/oqo-sphere.png"
         alt="AegisCI verification particle cluster"
-        className="h-full max-h-[340px] w-auto object-contain opacity-95"
+        className="aegis-gold-render h-full max-h-[340px] w-auto object-contain opacity-95"
       />
     </div>
   )
@@ -458,31 +458,31 @@ export function OqoBeadCapsuleScene({
             }
           }}
         >
-          <ambientLight intensity={0.4} color="#e8f5f7" />
-          <hemisphereLight args={['#f6fbfc', '#0b3c42', 0.92]} />
-          <directionalLight position={[-6, 7, 8]} intensity={2.7} color="#ffffff" />
-          <directionalLight position={[7, -3, 5]} intensity={1.3} color="#9ee7ee" />
-          <pointLight position={[-4.2, 0.4, 3.8]} intensity={1.7} color="#7ce3ec" />
+          <ambientLight intensity={0.44} color="#faf3e3" />
+          <hemisphereLight args={['#fffaf0', '#2b200e', 0.94]} />
+          <directionalLight position={[-6, 7, 8]} intensity={2.75} color="#fffaf0" />
+          <directionalLight position={[7, -3, 5]} intensity={1.35} color="#ebd08f" />
+          <pointLight position={[-4.2, 0.4, 3.8]} intensity={1.85} color="#e6c473" />
           <Environment resolution={128} frames={1}>
             <Lightformer
               form="circle"
-              intensity={3.1}
-              color="#ffffff"
+              intensity={3.2}
+              color="#fffcf2"
               position={[-6, 6, 6]}
               scale={6}
             />
             <Lightformer
               form="rect"
-              intensity={2.0}
-              color="#c8f4f8"
+              intensity={2.1}
+              color="#f3dfae"
               position={[6, 2, 4]}
               scale={[8, 4, 1]}
               target={[0, 0, 0]}
             />
             <Lightformer
               form="ring"
-              intensity={1.2}
-              color="#1b7f8e"
+              intensity={1.25}
+              color="#a8802c"
               position={[0, -5, 2]}
               rotation={[-Math.PI / 2, 0, 0]}
               scale={10}

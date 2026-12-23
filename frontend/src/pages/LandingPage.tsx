@@ -38,7 +38,7 @@ const VERDICT_META: Record<
     reason: 'Matches allowed file glob and non-destructive write scope.',
     quote:
       'Every proposed agent action is verified against a signed developer intent contract — before a single mutation executes.',
-    accentHex: '#0f7d72',
+    accentHex: '#a37b2d',
   },
   deny: {
     index: '02',
@@ -282,12 +282,12 @@ export function LandingPage() {
   }
 
   return (
-    <div ref={pageRef} className="w-full min-h-screen bg-[#c8c9cb] text-[#050707] overflow-x-clip">
-      {/* ═══ TOP HAIRLINE BAR (matches oqo-assets/laptop.mp4) ═══ */}
+    <div ref={pageRef} className="w-full min-h-screen bg-[#ebe8e1] text-[#14120e] overflow-x-clip">
+      {/* ═══ TOP HAIRLINE BAR ═══ */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 h-[54px] border-b transition-colors duration-300 ${
           scrolled
-            ? 'bg-[#c9cbcd]/88 backdrop-blur-md border-black/12'
+            ? 'bg-[#f4f1ea]/88 backdrop-blur-md border-[#b89244]/22'
             : 'bg-transparent border-black/10'
         }`}
       >
@@ -310,7 +310,7 @@ export function LandingPage() {
             href="#hero"
             className="text-[15px] font-extrabold tracking-[0.16em] uppercase text-[#050707] select-none focus:outline-none focus-visible:ring-1 focus-visible:ring-black/30"
           >
-            AEGIS<span className="text-[#1b7f8e]">CI</span>
+            AEGIS<span className="text-[#a37b2d]">CI</span>
           </a>
 
           {/* Right: Minimal hairline menu trigger */}
@@ -348,16 +348,16 @@ export function LandingPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24 }}
-            className="fixed inset-0 z-[120] bg-[#002125] text-white flex flex-col justify-between p-6 sm:p-10 overflow-y-auto"
+            className="fixed inset-0 z-[120] bg-[#151412] text-white flex flex-col justify-between p-6 sm:p-10 overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-white/12 pb-5">
               <span className="text-[15px] font-extrabold tracking-[0.16em] uppercase">
-                AEGIS<span className="text-[#68cad4]">CI</span>
+                AEGIS<span className="text-[#dfc07a]">CI</span>
               </span>
               <button
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close menu"
-                className="flex h-10 w-10 items-center justify-center border border-white/20 text-white hover:bg-white hover:text-[#002125] transition-colors cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center border border-white/20 text-white hover:bg-[#c9a456] hover:border-[#c9a456] hover:text-[#151412] transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -370,12 +370,12 @@ export function LandingPage() {
                     <a
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
-                      className="group flex items-baseline justify-between py-3 sm:py-4 hover:text-[#7ce3ec] transition-colors"
+                      className="group flex items-baseline justify-between py-3 sm:py-4 hover:text-[#dfc07a] transition-colors"
                     >
                       <span className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-[-0.03em]">
                         {item.label}
                       </span>
-                      <span className="font-mono text-xs text-white/40 group-hover:text-[#7ce3ec]">
+                      <span className="font-mono text-xs text-white/40 group-hover:text-[#dfc07a]">
                         0{idx + 1}
                       </span>
                     </a>
@@ -389,7 +389,7 @@ export function LandingPage() {
                 <Link
                   to="/app"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex items-center gap-2 text-[#7ce3ec] font-semibold hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2 text-[#dfc07a] font-semibold hover:text-white transition-colors"
                 >
                   Open Security Console
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -412,9 +412,9 @@ export function LandingPage() {
         {/* ═══ HERO — EXACT OQO STUDIO COMPOSITION (from laptop.mp4) ═══ */}
         <section
           id="hero"
-          className="relative h-[100svh] min-h-[540px] w-full overflow-hidden bg-[#c8c9cb]"
+          className="relative h-[100svh] min-h-[540px] w-full overflow-hidden bg-[#ebe8e1]"
         >
-          {/* Animated radial teal atmosphere bloom (00:00 -> 00:02 of laptop.mp4) */}
+          {/* Animated radial champagne-gold atmosphere bloom */}
           <motion.div
             key={`glow-${replayKey}`}
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.78 }}
@@ -424,7 +424,7 @@ export function LandingPage() {
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(54% 72% at 32% 47%, rgba(56, 146, 156, 0.82) 0%, rgba(92, 173, 182, 0.56) 34%, rgba(162, 198, 202, 0.24) 64%, rgba(200, 201, 203, 0) 88%), radial-gradient(46% 48% at 30% 94%, rgba(44, 120, 130, 0.44) 0%, rgba(112, 160, 165, 0.14) 52%, rgba(200, 201, 203, 0) 84%)',
+                'radial-gradient(54% 72% at 32% 47%, rgba(210, 174, 96, 0.56) 0%, rgba(226, 200, 138, 0.34) 34%, rgba(235, 224, 198, 0.18) 64%, rgba(235, 232, 225, 0) 88%), radial-gradient(46% 48% at 30% 94%, rgba(196, 158, 76, 0.3) 0%, rgba(222, 204, 164, 0.12) 52%, rgba(235, 232, 225, 0) 84%)',
             }}
           />
 
@@ -459,7 +459,7 @@ export function LandingPage() {
                   <img
                     src="/assets/oqo-sphere.png"
                     alt="AegisCI 3D bead swarm"
-                    className="h-[340px] w-auto object-contain"
+                    className="aegis-gold-render h-[340px] w-auto object-contain"
                   />
                 </div>
               }
@@ -567,17 +567,17 @@ export function LandingPage() {
         {/* ═══ SECTION 01 — THE PROBLEM (ACTUAL OQO BLENDER SPHERE RENDER) ═══ */}
         <section
           id="problem"
-          className="relative bg-[#d2d3d5] border-t border-black/10 py-24 lg:py-36 overflow-hidden"
+          className="relative bg-[#e6e1d7] border-t border-[#b89244]/18 py-24 lg:py-36 overflow-hidden"
         >
           <div className="mx-auto max-w-[1440px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Actual extracted 1600×1000 Blender sphere render from oqo.fig */}
+            {/* Actual extracted 1600×1000 Blender sphere render, warm-gold graded */}
             <div className="lg:col-span-6 relative flex items-center justify-center">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-full opacity-55 blur-3xl"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(47,148,160,0.45) 0%, rgba(210,211,213,0) 70%)',
+                    'radial-gradient(circle, rgba(201,164,86,0.42) 0%, rgba(230,225,215,0) 70%)',
                 }}
               />
               <div className="oqo-sphere-parallax relative z-10 w-full max-w-[680px]">
@@ -586,7 +586,7 @@ export function LandingPage() {
                   alt="High-resolution 3D particle sphere representing unverified agent proposals"
                   loading="lazy"
                   decoding="async"
-                  className="oqo-sphere-ambient w-full h-auto object-contain select-none"
+                  className="oqo-sphere-ambient aegis-gold-render w-full h-auto object-contain select-none"
                   draggable={false}
                 />
               </div>
@@ -642,10 +642,10 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ═══ SECTION 02 — DEEP PETROL GATEWAY BAND (#002125 from oqo.fig) ═══ */}
+        {/* ═══ SECTION 02 — OBSIDIAN & GOLD GATEWAY BAND ═══ */}
         <section
           id="solution"
-          className="relative bg-[#002125] text-white py-28 lg:py-36 overflow-hidden"
+          className="relative bg-[#151412] text-white py-28 lg:py-36 overflow-hidden"
         >
           {/* Ambient radial glow matching oqo.fig palette */}
           <div
@@ -657,9 +657,9 @@ export function LandingPage() {
           <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
             <div className="oqo-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
               <div className="space-y-4 max-w-2xl">
-                <div className="flex items-center gap-4 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#87cad1]">
+                <div className="flex items-center gap-4 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#dfc07a]">
                   <span>02</span>
-                  <span className="h-[1px] w-10 bg-[#87cad1]/40" />
+                  <span className="h-[1px] w-10 bg-[#dfc07a]/45" />
                   <span>Deterministic Gateway</span>
                 </div>
                 <h2 className="text-[clamp(2.3rem,4.8vw,4.35rem)] font-bold leading-[1.01] tracking-[-0.035em] text-white">
@@ -674,24 +674,24 @@ export function LandingPage() {
             </div>
 
             {/* Horizontal Pill Mask showcasing the ACTUAL oqo-swarm-detail.png Blender render */}
-            <div className="relative mb-14 h-[190px] sm:h-[260px] lg:h-[310px] w-full rounded-full overflow-hidden border border-white/12 bg-[#073136]">
+            <div className="relative mb-14 h-[190px] sm:h-[260px] lg:h-[310px] w-full rounded-full overflow-hidden border border-[#c9a456]/25 bg-[#1e1b15]">
               <div className="oqo-macro-parallax absolute -inset-x-[8%] -inset-y-[18%] w-[116%] h-[136%]">
                 <img
                   src="/assets/oqo-swarm-detail.png"
                   alt="Macro detail of 3D verification swarm from OQO Blender assets"
                   loading="lazy"
                   decoding="async"
-                  className="oqo-swarm-ambient w-full h-full object-cover object-center opacity-95 select-none"
+                  className="oqo-swarm-ambient aegis-gold-render w-full h-full object-cover object-center opacity-95 select-none"
                   draggable={false}
                 />
               </div>
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-r from-[#002125]/70 via-transparent to-[#002125]/85"
+                className="absolute inset-0 bg-gradient-to-r from-[#151412]/72 via-transparent to-[#151412]/88"
               />
               <div className="absolute inset-0 flex items-center justify-between px-8 sm:px-14">
-                <OqoChevron className="w-8 sm:w-12 h-auto text-white drop-shadow" />
-                <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-white bg-[#002125]/92 backdrop-blur-md px-4 py-2 rounded-full border border-white/25 shadow-lg">
+                <OqoChevron className="w-8 sm:w-12 h-auto text-[#f3e3b8] drop-shadow" />
+                <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#f5ecd3] bg-[#151412]/90 backdrop-blur-md px-4 py-2 rounded-full border border-[#c9a456]/40 shadow-lg">
                   Intercept → Verify → Resolve
                 </span>
               </div>
@@ -725,7 +725,7 @@ export function LandingPage() {
                   key={item.step}
                   className="pt-7 pb-6 md:pr-8 border-b md:border-b-0 md:border-r last:border-r-0 border-white/12 md:pl-8 first:md:pl-0"
                 >
-                  <div className="font-mono text-[11px] text-[#7ce3ec] mb-5">{item.step}</div>
+                  <div className="font-mono text-[11px] text-[#dfc07a] mb-5">{item.step}</div>
                   <h3 className="text-xl font-semibold tracking-[-0.02em] text-white mb-2">
                     {item.label}
                   </h3>
@@ -869,7 +869,7 @@ export function LandingPage() {
                 <div className="flex flex-wrap items-center gap-6 pt-4">
                   <Link
                     to="/app/agent-lab"
-                    className="inline-flex items-center gap-2 bg-[#050707] text-white px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#002125] transition-colors"
+                    className="inline-flex items-center gap-2 bg-[#14120e] text-white px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#a37b2d] transition-colors"
                   >
                     Run in Agent Lab
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -909,7 +909,7 @@ export function LandingPage() {
                       onClick={() => setActiveArchId(layer.id)}
                       className="w-full py-6 sm:py-7 grid grid-cols-12 gap-4 items-center text-left cursor-pointer group"
                     >
-                      <span className="col-span-2 sm:col-span-1 font-mono text-xs text-[#1b7f8e]">
+                      <span className="col-span-2 sm:col-span-1 font-mono text-xs text-[#a37b2d]">
                         {layer.index}
                       </span>
                       <span className="col-span-8 sm:col-span-5 text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[#050707] group-hover:translate-x-1 transition-transform">
@@ -959,7 +959,7 @@ export function LandingPage() {
         </section>
 
         {/* ═══ SECTION 05 — CAPABILITIES HAIRLINE GRID ═══ */}
-        <section id="capabilities" className="bg-[#e4e6e7] border-t border-black/10 py-24 lg:py-32">
+        <section id="capabilities" className="bg-[#f3f0e9] border-t border-[#b89244]/18 py-24 lg:py-32">
           <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
             <div className="oqo-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
               <div>
@@ -986,11 +986,11 @@ export function LandingPage() {
                 <Link
                   key={cap.index}
                   to={cap.route}
-                  className="group p-8 sm:p-10 border-r border-b border-black/12 flex flex-col justify-between min-h-[250px] text-[#050707] hover:bg-[#002125] hover:text-white transition-colors duration-250"
+                  className="group p-8 sm:p-10 border-r border-b border-black/12 flex flex-col justify-between min-h-[250px] text-[#14120e] hover:bg-[#151412] hover:text-white transition-colors duration-250"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-10">
-                      <span className="font-mono text-[11px] text-[#1b7f8e] group-hover:text-[#7ce3ec] transition-colors duration-250">
+                      <span className="font-mono text-[11px] text-[#a37b2d] group-hover:text-[#dfc07a] transition-colors duration-250">
                         {cap.index}
                       </span>
                       <ArrowUpRight className="h-4 w-4 text-[#050707]/45 group-hover:text-white transition-all duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1008,12 +1008,12 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ═══ SECTION 06 — MONUMENTAL CLOSING BAND & FOOTER (#002125) ═══ */}
-        <footer className="relative bg-[#002125] text-white overflow-hidden">
+        {/* ═══ SECTION 06 — MONUMENTAL CLOSING BAND & FOOTER ═══ */}
+        <footer className="relative bg-[#151412] text-white overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-[-8%] bottom-[-20%] h-[560px] w-[560px] rounded-full opacity-28 blur-[130px]"
-            style={{ background: 'radial-gradient(circle, #48bdc9 0%, transparent 70%)' }}
+            style={{ background: 'radial-gradient(circle, #c9a456 0%, transparent 70%)' }}
           />
 
           <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 pt-24 pb-12">
@@ -1023,12 +1023,12 @@ export function LandingPage() {
                 <br />
                 boundaries.
                 <br />
-                <span className="text-[#7ce3ec]">Not blind trust.</span>
+                <span className="text-[#dfc07a]">Not blind trust.</span>
               </h2>
               <div className="flex flex-wrap items-center gap-5">
                 <Link
                   to="/app"
-                  className="inline-flex items-center gap-2.5 bg-white text-[#002125] px-7 py-4 text-xs font-bold uppercase tracking-[0.14em] hover:bg-[#7ce3ec] transition-colors"
+                  className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#d4b264] to-[#a8802c] text-[#14120e] px-7 py-4 text-xs font-bold uppercase tracking-[0.14em] hover:from-[#dfc07a] hover:to-[#b88e36] transition-all"
                 >
                   Launch Console
                   <ArrowRight className="h-4 w-4" />
@@ -1047,7 +1047,7 @@ export function LandingPage() {
               <span className="text-[clamp(4rem,14vw,12.5rem)] font-extrabold leading-[0.82] tracking-[-0.05em] text-white/95 select-none">
                 AEGISCI
               </span>
-              <OqoChevron className="hidden sm:block w-14 lg:w-20 h-auto text-[#7ce3ec] mb-2" />
+              <OqoChevron className="hidden sm:block w-14 lg:w-20 h-auto text-[#dfc07a] mb-2" />
             </div>
 
             <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[10.5px] uppercase tracking-[0.14em] text-white/45">

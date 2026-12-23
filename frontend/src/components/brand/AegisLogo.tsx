@@ -29,13 +29,13 @@ export function AegisLogo({
         >
           <path
             d="M4 5L11.5 12L4 19H8.6L16 12L8.6 5H4Z"
-            fill={isDarkSurface ? '#87CAD1' : '#050707'}
+            fill={isDarkSurface ? '#dfc07a' : '#14120e'}
           />
           <circle
             cx="19"
             cy="12"
             r="2.4"
-            fill={isDarkSurface ? '#FFFFFF' : '#2F94A0'}
+            fill={isDarkSurface ? '#FFFFFF' : '#b08834'}
           />
         </svg>
       )}
@@ -47,7 +47,7 @@ export function AegisLogo({
           )}
         >
           AEGIS
-          <span className={isDarkSurface ? 'text-[#68CAD4]' : 'text-[#1B7F8E]'}>
+          <span className={isDarkSurface ? 'text-[#dfc07a]' : 'text-[#a37b2d]'}>
             CI
           </span>
         </span>
