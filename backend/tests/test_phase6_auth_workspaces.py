@@ -281,13 +281,15 @@ def test_workspace_isolation_rbac_and_forced_rls(neon_client: TestClient) -> Non
 
         # Verify PostgreSQL FORCE RLS isolation on Neon directly
         with get_engine().begin() as conn:
-            forced_count = conn.execute(
+            # Every table that stores workspace data must force RLS, including future tables.
+            unprotected = conn.execute(
                 text(
-                    "SELECT COUNT(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
-                    "WHERE n.nspname='public' AND c.relforcerowsecurity=true"
+                    "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+                    "JOIN pg_attribute a ON a.attrelid=c.oid AND a.attname='workspace_id' "
+                    "WHERE n.nspname='public' AND c.relkind='r' AND NOT c.relforcerowsecurity"
                 )
-            ).scalar()
-            assert forced_count == 12
+            ).scalars().all()
+            assert unprotected == []
 
             # Under ws2 context, ws1 rows are strictly filtered by policy
             conn.execute(text("SELECT set_config('app.current_workspace_id', :w, true)"), {"w": ws2_id})

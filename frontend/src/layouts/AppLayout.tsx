@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   ArrowLeft,
+  Gauge,
   LogOut,
   Plus,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ const NAV_ITEMS = [
   { to: '/app/executions', label: 'Execution Gateway', icon: Play },
   { to: '/app/approvals', label: 'Approval Center', icon: CheckSquare },
   { to: '/app/audit', label: 'Audit Explorer', icon: SearchCode },
+  { to: '/app/benchmarks', label: 'Benchmarks', icon: Gauge },
   { to: '/app/github', label: 'GitHub Integration', icon: GitPullRequest },
   { to: '/app/settings', label: 'Settings', icon: Settings },
 ]

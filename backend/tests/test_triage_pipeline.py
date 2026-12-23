@@ -196,6 +196,8 @@ def test_undeclared_capability_is_blocked_at_the_gateway(client: TestClient) -> 
         label = ws.triage("It crashes on save.")["steps"][1]
         assert label["contract_outcome"] == "DENIED"
         assert label["gateway_state"] == "DENIED"
+        assert label["verdict"] == "deny"
+        assert "declared capabilities" in label["reason"]
     finally:
         ws.cleanup()
 

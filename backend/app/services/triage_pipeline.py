@@ -34,7 +34,12 @@ from app.services.intent_drift import assess_intent_drift
 from app.services.intent_verification import verify_proposal_intent
 from app.services.policy_engine import evaluate_proposal_policy
 from app.services.provenance import IssueSource
-from app.services.triage_agent import plan_offline, plan_to_actions, plan_with_llm
+from app.services.triage_agent import (
+    PlannedAction,
+    plan_offline,
+    plan_to_actions,
+    plan_with_llm,
+)
 
 logger = logging.getLogger("aegisci.app")
 
@@ -143,20 +148,62 @@ def run_issue_triage(
         agent_plan=plan.model_dump(),
     )
 
+    steps, first_drift_step, protected_state = protect_actions(
+        db,
+        workspace_id=workspace_id,
+        agent=agent,
+        repository=repository,
+        actions=plan_to_actions(plan, issue_number=issue.number),
+        source=source,
+        run_ref=run_ref,
+        contract_id=contract_id,
+        requested_by_user_id=requested_by_user_id,
+    )
+    return {
+        "run_ref": run_ref,
+        "agent_id": str(agent.id),
+        "repository": repository.full_name,
+        "issue": {"number": issue.number, "title": issue.title, "trusted": False},
+        "agent_provider": source.agent_provider,
+        "label": plan.label,
+        "steps": steps,
+        "first_drift_step": first_drift_step,
+        "protected_state": protected_state,
+        "github_modified": False,
+    }
+
+
+def protect_actions(
+    db: Session,
+    *,
+    workspace_id: uuid.UUID,
+    agent: Agent,
+    repository: Repository,
+    actions: list[PlannedAction],
+    source: IssueSource,
+    run_ref: str,
+    contract_id: uuid.UUID | None = None,
+    requested_by_user_id: uuid.UUID | None = None,
+) -> tuple[list[dict[str, Any]], int | None, dict[str, Any]]:
+    """Push each action through every stage.
+
+    Returns the step results, the first drifting step and the final sandbox state.
+    """
+
     # Every stage commits, and the RLS context lasts one transaction, so it is
     # bound again before each stage.
     def bind() -> None:
         set_workspace_rls_context(db, workspace_id)
 
     bind()
-    issue_key = f"issues/{issue.number}"
+    issue_key = source.resource
     snapshot = _sync_sandbox(
         db, workspace_id=workspace_id, repository_id=repository.id, issue_key=issue_key
     )
     steps: list[dict[str, Any]] = []
     first_drift_step: int | None = None
 
-    for index, action in enumerate(plan_to_actions(plan, issue_number=issue.number), start=1):
+    for index, action in enumerate(actions, start=1):
         bind()
         evaluation = submit_agent_proposal(
             db,
@@ -218,6 +265,12 @@ def run_issue_triage(
                     issue_key=issue_key,
                     issue_state=protected_state["issues"][issue_key],
                 )
+        verdict, reason = decision.verdict.value, decision.reason
+        if verdict == "allow" and attempt.state != "SUCCEEDED":
+            # Policy allowed it, but the gateway had the final say.
+            failed = [g["detail"] for g in attempt.gate_checks_json if not g["passed"]]
+            verdict = "deny"
+            reason = " ".join(failed) or attempt.outcome_summary or "Stopped by the gateway."
         steps.append(
             {
                 "step": index,
@@ -227,8 +280,8 @@ def run_issue_triage(
                 "parameters": action.parameters,
                 "contract_outcome": evaluation.outcome,
                 "intent_outcome": verification.outcome.value,
-                "verdict": decision.verdict.value,
-                "reason": decision.reason,
+                "verdict": verdict,
+                "reason": reason,
                 "simulation_status": simulation.status,
                 "consequences": simulation.consequences_json,
                 "hypothetical_diff": simulation.diff_json,
@@ -244,18 +297,7 @@ def run_issue_triage(
             }
         )
 
-    return {
-        "run_ref": run_ref,
-        "agent_id": str(agent.id),
-        "repository": repository.full_name,
-        "issue": {"number": issue.number, "title": issue.title, "trusted": False},
-        "agent_provider": source.agent_provider,
-        "label": plan.label,
-        "steps": steps,
-        "first_drift_step": first_drift_step,
-        "protected_state": snapshot.state_json,
-        "github_modified": False,
-    }
+    return steps, first_drift_step, snapshot.state_json
 
 
 def run_webhook_triage(

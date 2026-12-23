@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import Connection, create_engine, text
+from sqlalchemy.exc import ProgrammingError
 
 from app.core.config import get_settings
 from app.core.security import auth_rate_limiter
@@ -33,6 +36,19 @@ def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
         yield tc
     dispose_engine()
     get_settings.cache_clear()
+
+
+@contextmanager
+def _owner_connection() -> Iterator[Connection]:
+    """Connect as the database owner, who can alter receipts (the runtime role cannot)."""
+    settings = get_settings()
+    url = settings.direct_database_url or settings.effective_database_url
+    engine = create_engine(url)
+    try:
+        with engine.begin() as conn:
+            yield conn
+    finally:
+        engine.dispose()
 
 
 def _cleanup(emails: list[str]) -> None:
@@ -184,8 +200,14 @@ def test_phase17_audit_chain_tampering_missing_reorder_export_and_isolation(
         assert client.get(f"{au}/verify-chain", headers=hx).status_code == 403
         assert client.get(f"{au}/export", headers=hx).status_code == 403
 
-        # 4. Tampering detection: alter envelope in DB -> ALTERED_CONTENT
-        with get_engine().begin() as conn:
+        # 4. The restricted runtime role cannot edit receipts at all
+        with get_engine().connect() as conn:
+            if conn.execute(text("SELECT current_user")).scalar() == "aegisci_runtime":
+                with pytest.raises(ProgrammingError, match="permission denied"):
+                    conn.execute(text("UPDATE audit_receipts SET event_type = 'x'"))
+
+        # Tampering detection: the database owner alters an envelope -> ALTERED_CONTENT
+        with _owner_connection() as conn:
             conn.execute(text("SELECT set_config('app.current_workspace_id', :w, true)"), {"w": ws})
             conn.execute(
                 text("UPDATE audit_receipts SET envelope_json = CAST(:payload AS jsonb) WHERE id = :id"),
@@ -196,7 +218,7 @@ def test_phase17_audit_chain_tampering_missing_reorder_export_and_isolation(
         assert any(i["code"] == "ALTERED_CONTENT" for i in ver_tamp["issues"])
 
         # 5. Missing record detection: delete sequence 3 -> MISSING_SEQUENCE + BROKEN_CHAIN_LINK
-        with get_engine().begin() as conn:
+        with _owner_connection() as conn:
             conn.execute(text("SELECT set_config('app.current_workspace_id', :w, true)"), {"w": ws})
             conn.execute(text("DELETE FROM audit_receipts WHERE id = :id"), {"id": listed[2]["id"]})
         ver_gap = client.get(f"{au}/verify-chain", headers=ho).json()["data"]

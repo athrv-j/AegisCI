@@ -63,6 +63,16 @@ cd backend
 
 [`github-action/`](github-action/action.yml) sends each new GitHub issue to AegisCI and reports which agent actions were allowed or blocked. It never writes to GitHub. [`demo-repo/`](demo-repo/README.md) is a ready-to-copy demo repository with one normal and one malicious issue, plus setup steps.
 
+## Tests and Benchmark
+
+GitHub runs the [tests workflow](.github/workflows/tests.yml) on every pull request and on `main`: all backend tests on a throwaway PostgreSQL using the restricted runtime role, plus one browser test of the full demo.
+
+The **Benchmarks** page compares no protection, a simple allowlist and AegisCI on 47 synthetic actions. To regenerate its results, use a migrated **local** database and run this from `backend/`:
+
+```bash
+python -m scripts.benchmark_protection ../frontend/src/data/benchmark.json
+```
+
 ## Current Status
 
 - **Frontend:** All 12 console modules live and connected to FastAPI APIs (`Overview`, `Contract Studio`, `Agent Lab`, `Policy Engine`, `Provenance`, `Intent Drift`, `Digital Twin`, `Execution Gateway`, `Approval Center`, `Audit Explorer`, `GitHub Integration`, `Settings`).

@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.core.config import get_settings
-from app.core.security import auth_rate_limiter
+from app.core.security import auth_rate_limiter, set_workspace_rls_context
 from app.database.connection import dispose_engine, get_engine, get_session_factory
 from app.main import create_app
 from app.models.runtime import ActionProposal
@@ -151,6 +151,7 @@ def test_phase11_intent_verification_outcomes_and_isolation(client: TestClient) 
         # 4. Advisory semantic disagreement CANNOT override deterministic CONTRADICTED
         db = get_session_factory()()
         try:
+            set_workspace_rls_context(db, uuid.UUID(wa))
             prop_con = db.query(ActionProposal).filter(ActionProposal.id == uuid.UUID(p_con)).first()
             assert prop_con is not None
             adv_res = verify_proposal_intent(
@@ -166,11 +167,24 @@ def test_phase11_intent_verification_outcomes_and_isolation(client: TestClient) 
             db.close()
 
         # 5. Missing task / no contract -> UNVERIFIABLE
-        p_missing = client.post(
+        # The legacy create endpoint is disabled, so insert the orphan proposal directly.
+        legacy = client.post(
             f"/api/v1/workspaces/{wa}/action-proposals",
             headers=ha,
             json={"tool_name": "read_issue", "summary": "Orphan proposal with no contract"},
-        ).json()["data"]["id"]
+        )
+        assert legacy.status_code == 409
+        with get_session_factory()() as db:
+            set_workspace_rls_context(db, uuid.UUID(wa))
+            orphan = ActionProposal(
+                workspace_id=uuid.UUID(wa),
+                tool_name="read_issue",
+                summary="Orphan proposal with no contract",
+            )
+            db.add(orphan)
+            db.flush()
+            p_missing = str(orphan.id)
+            db.commit()
         v_miss = client.post(f"/api/v1/workspaces/{wa}/verifications/proposals/{p_missing}", headers=ha).json()["data"]
         assert v_miss["outcome"] == "UNVERIFIABLE"
         assert v_miss["provenance_completeness"] == "missing"

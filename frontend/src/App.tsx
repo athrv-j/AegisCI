@@ -53,6 +53,9 @@ const AuditExplorerPage = lazy(() =>
 const GitHubIntegrationPage = lazy(() =>
   import('@/pages/GitHubIntegrationPage').then((m) => ({ default: m.GitHubIntegrationPage }))
 )
+const BenchmarksPage = lazy(() =>
+  import('@/pages/BenchmarksPage').then((m) => ({ default: m.BenchmarksPage }))
+)
 const SettingsPage = lazy(() =>
   import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 )
@@ -137,6 +140,14 @@ export function App() {
                     element={
                       <AppErrorBoundary fallbackTitle="AI Agent Lab Error">
                         <AgentLabPage />
+                      </AppErrorBoundary>
+                    }
+                  />
+                  <Route
+                    path="benchmarks"
+                    element={
+                      <AppErrorBoundary fallbackTitle="Benchmarks Error">
+                        <BenchmarksPage />
                       </AppErrorBoundary>
                     }
                   />
