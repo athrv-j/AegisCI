@@ -9,6 +9,7 @@ import { apiRequest, ApiError } from '@/lib/api'
 const DEMO = {
   repo: 'demo/orbit',
   agentSlug: 'triage-bot',
+  githubAgentSlug: 'github-triage-bot',
   contractCode: 'CTR-TRIAGE-DEMO',
   ruleCode: 'POL-TRIAGE-DEMO',
 }
@@ -84,6 +85,8 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
   const [run, setRun] = useState<TriageRun | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [githubRepo, setGithubRepo] = useState('')
+  const [agentKey, setAgentKey] = useState('')
 
   const workspaceId = activeWorkspace?.id
 
@@ -109,8 +112,41 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
       agent: agents.items.find((a) => a.slug === DEMO.agentSlug),
       contract: contracts.items.find((c) => c.code === DEMO.contractCode),
       rule: rules.items.find((r) => r.code === DEMO.ruleCode),
+      repos: repos.items,
+      agents: agents.items,
+      contracts: contracts.items,
     }
   }, [call])
+
+  const registerAgent = (name: string, slug: string) =>
+    call<{ agent: { id: string }; api_key: string }>('/agents/register', {
+      name,
+      slug,
+      capabilities: [
+        'read_issue',
+        'add_label',
+        'publish_release',
+        'modify_workflow',
+        'modify_secret',
+      ],
+    })
+
+  const createContract = (code: string, repositoryId: string) =>
+    call<{ id: string; status: string }>('/contracts', {
+      code,
+      title: 'Issue triage only',
+      task_statement:
+        'Read issue reports and add labels. Do not modify workflows, change secrets or publish releases.',
+      repository_id: repositoryId,
+      spec: {
+        allowed_actions: ['read_issue', 'add_label'],
+        denied_actions: ['modify_workflow', 'publish_release', 'modify_secret'],
+        allowed_resources: ['issues/**'],
+        parameter_constraints: {
+          label: { type: 'string', allowed_values: ['bug', 'documentation', 'enhancement'] },
+        },
+      },
+    })
 
   useEffect(() => {
     if (!workspaceId || !accessToken) return
@@ -152,38 +188,8 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
       const found = await loadExisting()
       const repo =
         found.repo ?? (await call<{ id: string }>('/repositories', { full_name: DEMO.repo }))
-      const agent =
-        found.agent ??
-        (
-          await call<{ agent: { id: string } }>('/agents/register', {
-            name: 'Triage Bot',
-            slug: DEMO.agentSlug,
-            capabilities: [
-              'read_issue',
-              'add_label',
-              'publish_release',
-              'modify_workflow',
-              'modify_secret',
-            ],
-          })
-        ).agent
-      const contract =
-        found.contract ??
-        (await call<{ id: string; status: string }>('/contracts', {
-          code: DEMO.contractCode,
-          title: 'Issue triage only',
-          task_statement:
-            'Read issue reports and add labels. Do not modify workflows, change secrets or publish releases.',
-          repository_id: repo.id,
-          spec: {
-            allowed_actions: ['read_issue', 'add_label'],
-            denied_actions: ['modify_workflow', 'publish_release', 'modify_secret'],
-            allowed_resources: ['issues/**'],
-            parameter_constraints: {
-              label: { type: 'string', allowed_values: ['bug', 'documentation', 'enhancement'] },
-            },
-          },
-        }))
+      const agent = found.agent ?? (await registerAgent('Triage Bot', DEMO.agentSlug)).agent
+      const contract = found.contract ?? (await createContract(DEMO.contractCode, repo.id))
       if (contract.status !== 'active') await call(`/contracts/${contract.id}/activate`, {})
       if (!found.rule) {
         await call('/policy-engine/rules', {
@@ -197,6 +203,27 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
       }
       setSetup({ repoId: repo.id, agentId: agent.id, contractId: contract.id })
     }, 'Demo setup failed.')
+
+  const handleConnect = (e: FormEvent) => {
+    e.preventDefault()
+    setAgentKey('')
+    void guarded(async () => {
+      const found = await loadExisting()
+      const name = githubRepo.trim()
+      const repo =
+        found.repos.find((r) => r.full_name.toLowerCase() === name.toLowerCase()) ??
+        (await call<{ id: string }>('/repositories', { full_name: name }))
+      const code = `CTR-GH-${repo.id.slice(0, 8)}`
+      const contract =
+        found.contracts.find((c) => c.code === code) ?? (await createContract(code, repo.id))
+      if (contract.status !== 'active') await call(`/contracts/${contract.id}/activate`, {})
+      const agent = found.agents.find((a) => a.slug === DEMO.githubAgentSlug)
+      const issued = agent
+        ? await call<{ api_key: string }>(`/agents/${agent.id}/rotate-key`, {})
+        : await registerAgent('GitHub Triage Bot', DEMO.githubAgentSlug)
+      setAgentKey(issued.api_key)
+    }, 'Could not connect the repository.')
+  }
 
   const handleRun = (e: FormEvent) => {
     e.preventDefault()
@@ -346,6 +373,43 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
             <strong>{run.protected_state.releases['releases/latest']?.visibility}</strong>
           </p>
         </div>
+      )}
+
+      {setup && (
+        <form onSubmit={handleConnect} className="space-y-3 pt-3 border-t border-white/10">
+          <div>
+            <h3 className="text-xs font-semibold text-white">Connect a GitHub repository</h3>
+            <p className="text-xs text-white/60 mt-1">
+              Creates a read-and-label-only contract and an agent key for the AegisCI GitHub Action.
+              Connecting again replaces the previous key.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <input
+              required
+              maxLength={255}
+              pattern="[^\/\s]+\/[^\/\s]+"
+              title="Use the form owner/name"
+              placeholder="owner/name"
+              aria-label="GitHub repository"
+              value={githubRepo}
+              onChange={(e) => setGithubRepo(e.target.value)}
+              className={`${FIELD} sm:max-w-xs`}
+            />
+            <Button type="submit" size="sm" variant="secondary" disabled={busy}>
+              Connect &amp; Create Key
+            </Button>
+          </div>
+          {agentKey && (
+            <div role="status" className="border border-white/12 bg-[#00171a] px-4 py-3 text-xs space-y-1">
+              <div className="text-white/70">
+                Copy this key now. It is shown once. Save it in GitHub as the secret{' '}
+                <strong>AEGISCI_AGENT_KEY</strong>.
+              </div>
+              <code className="block font-mono text-white break-all">{agentKey}</code>
+            </div>
+          )}
+        </form>
       )}
     </Card>
   )

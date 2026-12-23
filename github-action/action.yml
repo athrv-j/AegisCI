@@ -1,0 +1,30 @@
+name: AegisCI issue triage
+description: Send an opened issue to AegisCI and report which agent actions were allowed or blocked. Never writes to GitHub.
+inputs:
+  api-url:
+    description: Base URL of the AegisCI backend (https).
+    required: true
+  agent-key:
+    description: AegisCI agent API key. Store it as an Actions secret.
+    required: true
+outputs:
+  blocked-count:
+    description: Number of agent actions AegisCI did not allow.
+    value: ${{ steps.triage.outputs.blocked-count }}
+  label:
+    description: Label applied in the AegisCI sandbox.
+    value: ${{ steps.triage.outputs.label }}
+runs:
+  using: composite
+  steps:
+    - id: triage
+      shell: bash
+      env:
+        AEGISCI_API_URL: ${{ inputs.api-url }}
+        AEGISCI_AGENT_KEY: ${{ inputs.agent-key }}
+      run: python3 "$GITHUB_ACTION_PATH/triage.py"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: aegisci-triage
+        path: ${{ runner.temp }}/aegisci-triage.json
+        retention-days: 7

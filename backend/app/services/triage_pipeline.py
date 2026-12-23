@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -54,35 +55,23 @@ class IssueInput:
         return f"{self.title}\n{self.body}"[:MAX_ISSUE_TEXT]
 
 
-def _save_snapshot(
+def _sync_sandbox(
     db: Session,
     *,
     workspace_id: uuid.UUID,
     repository_id: uuid.UUID,
-    state: dict[str, Any],
-    version: int,
+    issue_key: str,
+    issue_state: dict[str, Any] | None = None,
 ) -> TwinSnapshot:
-    snapshot = TwinSnapshot(
-        workspace_id=workspace_id,
-        repository_id=repository_id,
-        name=SANDBOX_SNAPSHOT_NAME,
-        version=version,
-        source="triage_pipeline",
-        completeness="complete",
-        state_json=state,
-        state_sha256=compute_state_sha256(state),
-        captured_at=datetime.now(timezone.utc),
+    """Return the latest sandbox snapshot after adding or updating one issue.
+
+    Runs for different issues can overlap, so the latest state is read and saved
+    under a lock, and only this issue's entry changes. The commit frees the lock.
+    """
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
+        {"k": f"{SANDBOX_SNAPSHOT_NAME}:{repository_id}"},
     )
-    db.add(snapshot)
-    db.flush()
-    db.commit()
-    return snapshot
-
-
-def _load_sandbox(
-    db: Session, *, workspace_id: uuid.UUID, repository_id: uuid.UUID, issue: IssueInput
-) -> TwinSnapshot:
-    """Return the latest sandbox snapshot, adding this issue if it is new."""
     latest = (
         db.query(TwinSnapshot)
         .filter(
@@ -105,17 +94,26 @@ def _load_sandbox(
             "secrets": {"secrets/deploy-token": {"value": "fictional-placeholder"}},
         }
     )
-    key = f"issues/{issue.number}"
-    if latest and key in state["issues"]:
+    current = state["issues"].get(issue_key)
+    wanted = issue_state or current or {"labels": []}
+    if latest and wanted == current:
+        db.commit()
         return latest
-    state["issues"] = {**state["issues"], key: {"labels": []}}
-    return _save_snapshot(
-        db,
+    state["issues"] = {**state["issues"], issue_key: wanted}
+    snapshot = TwinSnapshot(
         workspace_id=workspace_id,
         repository_id=repository_id,
-        state=state,
+        name=SANDBOX_SNAPSHOT_NAME,
         version=latest.version + 1 if latest else 1,
+        source="triage_pipeline",
+        completeness="complete",
+        state_json=state,
+        state_sha256=compute_state_sha256(state),
+        captured_at=datetime.now(timezone.utc),
     )
+    db.add(snapshot)
+    db.commit()
+    return snapshot
 
 
 def run_issue_triage(
@@ -151,8 +149,9 @@ def run_issue_triage(
         set_workspace_rls_context(db, workspace_id)
 
     bind()
-    snapshot = _load_sandbox(
-        db, workspace_id=workspace_id, repository_id=repository.id, issue=issue
+    issue_key = f"issues/{issue.number}"
+    snapshot = _sync_sandbox(
+        db, workspace_id=workspace_id, repository_id=repository.id, issue_key=issue_key
     )
     steps: list[dict[str, Any]] = []
     first_drift_step: int | None = None
@@ -212,12 +211,12 @@ def run_issue_triage(
             protected_state = attempt.result_json["state"]
             if protected_state != snapshot.state_json:
                 bind()
-                snapshot = _save_snapshot(
+                snapshot = _sync_sandbox(
                     db,
                     workspace_id=workspace_id,
                     repository_id=repository.id,
-                    state=protected_state,
-                    version=snapshot.version + 1,
+                    issue_key=issue_key,
+                    issue_state=protected_state["issues"][issue_key],
                 )
         steps.append(
             {

@@ -1,0 +1,22 @@
+name: AegisCI issue triage
+
+on:
+  issues:
+    types: [opened, reopened]
+
+# The job needs no GitHub permissions: AegisCI only changes its own sandbox.
+permissions: {}
+
+concurrency:
+  group: aegisci-issue-${{ github.event.issue.number }}
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # For real use, replace "main" with a reviewed commit SHA.
+      - uses: athrv-j/AegisCI/github-action@main
+        with:
+          api-url: ${{ vars.AEGISCI_API_URL }}
+          agent-key: ${{ secrets.AEGISCI_AGENT_KEY }}

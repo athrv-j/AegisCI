@@ -161,6 +161,7 @@ def create_app() -> FastAPI:
     app.include_router(agent_adapter.workspace_router)
     app.include_router(agent_adapter.adapter_router)
     app.include_router(triage.router)
+    app.include_router(triage.adapter_router)
     app.include_router(provenance.router)
     app.include_router(intent_verification.router)
     app.include_router(policy_engine.router)
