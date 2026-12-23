@@ -3,6 +3,7 @@ import { Bot, Play, Plus, Loader2, RefreshCw, KeyRound } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { TriageDemoCard } from '@/components/TriageDemoCard'
 import { useAuth } from '@/context/AuthContext'
 import { apiRequest, ApiError } from '@/lib/api'
 
@@ -308,6 +309,8 @@ export function AgentLabPage() {
           </form>
         </Card>
       )}
+
+      <TriageDemoCard onChanged={loadAll} />
 
       {/* Registered Agents */}
       <Card className="space-y-3">

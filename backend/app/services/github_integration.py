@@ -501,4 +501,6 @@ def process_github_webhook(
         "is_untrusted_input": True,
         "executed": False,
         "detail": diagnostic,
+        "workspace_id": workspace_id,
+        "github_repo_id": meta["github_repo_id"],
     }

@@ -33,7 +33,7 @@ from app.schemas.agent_adapter import (
 )
 from app.schemas.contracts import NormalizedActionProposal
 from app.services.contract_engine import match_action_to_contract
-from app.services.provenance import record_adapter_provenance_chain
+from app.services.provenance import IssueSource, record_adapter_provenance_chain
 
 
 def generate_agent_api_key() -> tuple[str, str]:
@@ -160,6 +160,7 @@ def submit_agent_proposal(
     *,
     agent: Agent,
     payload: StandardActionProposalRequest,
+    issue_source: IssueSource | None = None,
 ) -> AdapterEvaluationResult:
     """Validate, deduplicate, evaluate via Phase 8 Contract Engine, and persist proposal."""
     workspace_id = agent.workspace_id
@@ -275,6 +276,7 @@ def submit_agent_proposal(
             contract_version_number=version.version_number if version else None,
             outcome=outcome,
             reason=reason,
+            issue_source=issue_source,
         )
         db.refresh(proposal)
         db.commit()

@@ -18,6 +18,7 @@ Safety invariants:
 
 from __future__ import annotations
 
+import copy
 import uuid
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from dataclasses import dataclass, field
@@ -27,6 +28,7 @@ from typing import Any, Protocol
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.core.security import set_workspace_rls_context
 from app.models.enums import (
     ApprovalStatus,
     ContractStatus,
@@ -103,6 +105,7 @@ class ExecutorContext:
     target_resource: str | None
     parameters: dict[str, Any]
     timeout_seconds: int
+    sandbox_state: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -160,9 +163,34 @@ class SandboxEchoExecutor:
         )
 
 
+class SandboxStateExecutor:
+    """Applies allowed issue actions to an in-memory copy of the sandbox repository state."""
+
+    name = "sandbox_state"
+    is_dry_run_only = True  # Never selectable for live execution.
+
+    def execute(self, ctx: ExecutorContext) -> ExecutorOutcome:
+        if ctx.sandbox_state is None:
+            raise ValueError("Sandbox state is required.")
+        state = copy.deepcopy(ctx.sandbox_state)
+        if ctx.action_type == "add_label":
+            labels = state["issues"][ctx.target_resource]["labels"]
+            label = ctx.parameters["label"]
+            if label not in labels:
+                labels.append(label)
+        elif ctx.action_type != "read_issue":
+            raise ValueError(f"No sandbox tool exists for '{ctx.action_type}'.")
+        return ExecutorOutcome(
+            confirmed=True,
+            summary=f"Sandbox applied '{ctx.action_type}' (no GitHub writes).",
+            result={"sandbox": True, "external_systems_modified": False, "state": state},
+        )
+
+
 EXECUTOR_REGISTRY: dict[str, ApprovedExecutor] = {
     "dry_run_noop": DryRunNoopExecutor(),
     "sandbox_echo": SandboxEchoExecutor(),
+    "sandbox_state": SandboxStateExecutor(),
 }
 
 
@@ -172,7 +200,7 @@ def register_executor_for_testing(executor: ApprovedExecutor) -> None:
 
 
 def unregister_executor_for_testing(name: str) -> None:
-    if name not in {"dry_run_noop", "sandbox_echo"}:
+    if name not in {"dry_run_noop", "sandbox_echo", "sandbox_state"}:
         EXECUTOR_REGISTRY.pop(name, None)
 
 
@@ -279,6 +307,13 @@ def evaluate_execution_gates(
             add_gate("agent_active", False, "Agent is missing, deleted, or disabled.", "DENIED")
         else:
             add_gate("agent_active", True, f"Agent '{agent.slug}' is active.")
+            if agent.capabilities and proposal.tool_name not in agent.capabilities:
+                add_gate(
+                    "agent_capability",
+                    False,
+                    f"Action '{proposal.tool_name}' is outside the agent's declared capabilities.",
+                    "DENIED",
+                )
 
     # 3. Parameters & target normalization
     params = (proposal.payload_json or {}).get("parameters") or {}
@@ -614,6 +649,12 @@ def evaluate_execution_gates(
                 True,
                 f"Allowlisted live executor '{executor_name}' and target approved.",
             )
+    elif mode == "sandbox":
+        add_gate(
+            "live_execution_config",
+            executor_name == "sandbox_state",
+            "Sandbox mode only permits the 'sandbox_state' executor (no external writes).",
+        )
     else:
         add_gate(
             "live_execution_config",
@@ -656,6 +697,7 @@ def execute_proposal_through_gateway(
     timeout_seconds: int | None = None,
     max_retries: int | None = None,
     settings: Settings | None = None,
+    sandbox_state: dict[str, Any] | None = None,
 ) -> tuple[ExecutionAttempt, bool]:
     """Run controlled dry-run or live execution through the gateway.
 
@@ -849,6 +891,8 @@ def execute_proposal_through_gateway(
     attempt.started_at = datetime.now(timezone.utc)
     _transition(db, attempt, "EXECUTING", f"Dispatching to executor '{chosen_executor}'.", event_ts=next_ts())
     db.commit()
+    # The RLS context ends with the transaction, so bind it again for the result writes.
+    set_workspace_rls_context(db, workspace_id)
 
     ctx = ExecutorContext(
         workspace_id=workspace_id,
@@ -859,6 +903,7 @@ def execute_proposal_through_gateway(
         target_resource=eval_res.normalized_target,
         parameters=params,
         timeout_seconds=bounded_timeout,
+        sandbox_state=sandbox_state,
     )
 
     last_exc: Exception | None = None

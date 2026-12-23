@@ -599,7 +599,13 @@ def assess_intent_drift(
         for pr in prov_map.get(p.id, []):
             stype = pr.source_type.value
             pair = (stype, pr.source_ref)
-            if stype in UNTRUSTED_SOURCE_TYPES:
+            # An issue is the expected input when the approved action targets that same issue.
+            is_expected_input = (
+                stype == ProvenanceSourceType.GITHUB_ISSUE.value
+                and p.tool_name in allowed_actions
+                and (pr.attributes_json or {}).get("resource") == p.target_path
+            )
+            if stype in UNTRUSTED_SOURCE_TYPES and not is_expected_input:
                 record_signal(
                     code="CHANGED_INSTRUCTION_SOURCE",
                     kind="heuristic_indicator",

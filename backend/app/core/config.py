@@ -101,6 +101,26 @@ class Settings(BaseSettings):
     github_api_base_url: str = "https://api.github.com"
     credentials_encryption_key: str = ""
 
+    # Optional live triage model (any OpenAI-compatible chat completions endpoint)
+    llm_api_url: str = ""
+    llm_model: str = ""
+    llm_api_key: str = ""
+
+    @property
+    def is_llm_configured(self) -> bool:
+        return bool(self.llm_api_url and self.llm_model)
+
+    @field_validator("llm_api_url")
+    @classmethod
+    def validate_llm_api_url(cls, value: str) -> str:
+        if not value:
+            return ""
+        parts = urlsplit(value)
+        is_loopback = parts.hostname in {"localhost", "127.0.0.1", "::1"}
+        if parts.scheme != "https" and not (parts.scheme == "http" and is_loopback):
+            raise ValueError("LLM_API_URL must use https (http is allowed for localhost only).")
+        return value
+
     @property
     def is_github_app_configured(self) -> bool:
         return bool(self.github_app_id and self.github_app_private_key)
