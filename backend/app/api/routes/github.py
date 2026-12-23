@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -32,6 +33,7 @@ from app.services.github_integration import (
     fetch_installation_repositories,
     process_github_webhook,
 )
+from app.services.triage_pipeline import AUTO_TRIAGE_EVENTS, run_webhook_triage
 
 webhook_router = APIRouter(prefix="/api/v1/github", tags=["github"])
 workspace_router = APIRouter(prefix="/api/v1/workspaces/{workspace_id}/github", tags=["github"])
@@ -154,6 +156,7 @@ def _meta(request: Request) -> ApiMeta:
 @webhook_router.post("/webhooks", response_model=ApiResponse[dict])
 async def receive_github_webhook(
     request: Request,
+    background_tasks: BackgroundTasks,
     x_github_event: str | None = Header(default=None, alias="X-GitHub-Event"),
     x_github_delivery: str | None = Header(default=None, alias="X-GitHub-Delivery"),
     x_hub_signature_256: str | None = Header(default=None, alias="X-Hub-Signature-256"),
@@ -167,6 +170,16 @@ async def receive_github_webhook(
         delivery_id=x_github_delivery,
         signature_header=x_hub_signature_256,
     )
+    # Internal routing fields: used here, never returned to the webhook caller.
+    workspace_id = result.pop("workspace_id", None)
+    github_repo_id = result.pop("github_repo_id", None)
+    if result["processing_status"] == "processed" and result["event_type"] in AUTO_TRIAGE_EVENTS:
+        background_tasks.add_task(
+            run_webhook_triage,
+            workspace_id=workspace_id,
+            github_repo_id=github_repo_id,
+            issue_payload=json.loads(raw_body)["issue"],
+        )
     return ApiResponse(data=result, meta=_meta(request))
 
 

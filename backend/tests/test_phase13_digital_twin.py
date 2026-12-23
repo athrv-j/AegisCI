@@ -91,7 +91,7 @@ def test_phase13_digital_twin_simulations_repeatability_staleness_and_isolation(
             json={
                 "name": "P13 Agent",
                 "slug": "p13-agent",
-                "capabilities": ["read_issue", "add_label", "write_file", "modify_workflow", "publish_release"],
+                "capabilities": ["read_issue", "add_label", "write_file", "modify_workflow", "publish_release", "run_shell"],
             },
         ).json()["data"]
         api_key = reg["api_key"]
@@ -134,7 +134,7 @@ def test_phase13_digital_twin_simulations_repeatability_staleness_and_isolation(
 
         p_label = submit("add_label", "issues/42", {"label": "triage"})
         p_wf = submit("modify_workflow", ".github/workflows/ci.yml")
-        p_unsup = submit("publish_release", "releases/v1.0.0")
+        p_unsup = submit("run_shell", "scripts/build.sh")
 
         # Link Phase 11 verification + Phase 12 policy decision to p_label
         iv = client.post(f"/api/v1/workspaces/{ws}/verifications/proposals/{p_label}", headers=ho).json()["data"]

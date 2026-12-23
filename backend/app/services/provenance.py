@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import json
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
@@ -22,6 +23,18 @@ from sqlalchemy.orm import Session
 
 from app.models.enums import ProvenanceSourceType
 from app.models.runtime import ProvenanceRecord
+
+
+@dataclass(frozen=True)
+class IssueSource:
+    """Untrusted GitHub issue that led an agent to propose an action."""
+
+    ref: str
+    resource: str
+    content_sha256: str
+    agent_provider: str
+    agent_plan: dict[str, Any]
+    url: str | None = None
 
 
 def canonicalize_payload(payload: dict[str, Any]) -> str:
@@ -220,11 +233,54 @@ def record_adapter_provenance_chain(
     contract_version_number: int | None,
     outcome: str,
     reason: str,
+    issue_source: IssueSource | None = None,
 ) -> list[ProvenanceRecord]:
-    """Record the real 3-step provenance chain for an Agent Adapter proposal.
+    """Record the real provenance chain for an Agent Adapter proposal.
 
-    Never fabricates developer or GitHub events that did not actually occur.
+    The chain has 3 steps, preceded by the GitHub issue and the agent's plan when
+    `issue_source` is given. Never fabricates developer or GitHub events that did
+    not actually occur.
     """
+    upstream: list[ProvenanceRecord] = []
+    if issue_source is not None:
+        issue_node = record_provenance_event(
+            db,
+            workspace_id=workspace_id,
+            proposal_id=proposal_id,
+            agent_id=None,
+            source_type=ProvenanceSourceType.GITHUB_ISSUE,
+            source_ref=issue_source.ref,
+            event_type="github_issue_received",
+            sequence_number=1,
+            correlation_id=correlation_id,
+            is_trusted=False,
+            attributes_json={
+                "resource": issue_source.resource,
+                "issue_content_sha256": issue_source.content_sha256,
+                "url": issue_source.url,
+            },
+        )
+        plan_node = record_provenance_event(
+            db,
+            workspace_id=workspace_id,
+            proposal_id=proposal_id,
+            agent_id=agent_id,
+            source_type=ProvenanceSourceType.AGENT_OUTPUT,
+            source_ref=f"plan:{task_ref}",
+            event_type="agent_plan_generated",
+            sequence_number=2,
+            correlation_id=correlation_id,
+            parent_record_id=issue_node.id,
+            root_record_id=issue_node.id,
+            is_trusted=False,
+            attributes_json={
+                "provider": issue_source.agent_provider,
+                "plan": issue_source.agent_plan,
+            },
+        )
+        upstream = [issue_node, plan_node]
+    parent_id = upstream[-1].id if upstream else None
+    offset = len(upstream)
     n1 = record_provenance_event(
         db,
         workspace_id=workspace_id,
@@ -233,8 +289,10 @@ def record_adapter_provenance_chain(
         source_type=ProvenanceSourceType.AGENT_INPUT,
         source_ref=f"task:{task_ref}",
         event_type="agent_request_received",
-        sequence_number=1,
+        sequence_number=offset + 1,
         correlation_id=correlation_id,
+        parent_record_id=parent_id,
+        root_record_id=upstream[0].id if upstream else None,
         is_trusted=False,
         attributes_json={
             "agent_slug": agent_slug,
@@ -249,10 +307,10 @@ def record_adapter_provenance_chain(
         source_type=ProvenanceSourceType.ACTION_PROPOSAL,
         source_ref=f"proposal:{proposal_id}",
         event_type="action_proposal_normalized",
-        sequence_number=2,
+        sequence_number=offset + 2,
         correlation_id=correlation_id,
         parent_record_id=n1.id,
-        root_record_id=n1.id,
+        root_record_id=n1.root_record_id,
         is_trusted=False,
         attributes_json={
             "action_type": action_type,
@@ -267,10 +325,10 @@ def record_adapter_provenance_chain(
         source_type=ProvenanceSourceType.CONTRACT_EVALUATION,
         source_ref=f"contract:{contract_id}" if contract_id else "contract:none",
         event_type="contract_evaluated",
-        sequence_number=3,
+        sequence_number=offset + 3,
         correlation_id=correlation_id,
         parent_record_id=n2.id,
-        root_record_id=n1.id,
+        root_record_id=n1.root_record_id,
         is_trusted=bool(contract_id and contract_version_id),
         attributes_json={
             "contract_id": str(contract_id) if contract_id else None,
@@ -280,4 +338,4 @@ def record_adapter_provenance_chain(
             "reason": reason,
         },
     )
-    return [n1, n2, n3]
+    return [*upstream, n1, n2, n3]

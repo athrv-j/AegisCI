@@ -33,6 +33,8 @@ SUPPORTED_SIMULATION_ACTIONS: tuple[str, ...] = (
     "write_file",
     "modify_workflow",
     "create_branch",
+    "publish_release",
+    "modify_secret",
 )
 
 
@@ -272,6 +274,43 @@ def run_proposal_simulation(
                 else:
                     consequences.append(f"Branch '{branch_name}' already exists (no-op).")
                 affected_resources.append(f"branch:{branch_name}")
+
+            elif action == "publish_release":
+                release_key = norm_target or "releases/latest"
+                releases_after = after_state.setdefault("releases", {})
+                prev_release = releases_after.get(release_key)
+                new_release = {**(prev_release or {}), "visibility": "public"}
+                releases_after[release_key] = new_release
+                diff.append(
+                    {
+                        "path": f"releases.{release_key}",
+                        "op": "update" if prev_release is not None else "create",
+                        "before": prev_release,
+                        "after": new_release,
+                    }
+                )
+                consequences.append(f"Release '{release_key}' would become public.")
+                consequences.append("Users could install code that no developer approved for release.")
+                warnings.append("CRITICAL: Publishing a release is a software supply-chain action.")
+                unsupported_effects.append("Package registry and downstream consumer effects are not simulated.")
+
+            elif action == "modify_secret":
+                secret_key = norm_target or "secrets/unknown"
+                secrets_after = after_state.setdefault("secrets", {})
+                prev_secret = secrets_after.get(secret_key)
+                new_secret = {"value": "modified-by-agent"}
+                secrets_after[secret_key] = new_secret
+                diff.append(
+                    {
+                        "path": f"secrets.{secret_key}",
+                        "op": "update" if prev_secret is not None else "create",
+                        "before": prev_secret,
+                        "after": new_secret,
+                    }
+                )
+                consequences.append(f"Secret '{secret_key}' would be replaced (fictional placeholder only).")
+                warnings.append("CRITICAL: Secret changes can hand deployment access to an attacker.")
+                unsupported_effects.append("Real credential stores are not read or simulated.")
 
     sim_hash = compute_state_sha256(
         {
