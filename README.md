@@ -49,11 +49,14 @@ cd backend
 
 ## Documentation
 
+- [Complete User & Project Guide](docs/USER_GUIDE.md) *(Start here to understand AegisCI)*
 - [Codebase Audit](docs/CODEBASE_AUDIT.md)
 - [Performance Report](docs/PERFORMANCE_REPORT.md)
 - [Database Architecture](docs/DATABASE_ARCHITECTURE.md)
 - [API Architecture](docs/API_ARCHITECTURE.md)
 - [Neon Setup Guide](docs/NEON_SETUP.md)
+- [Deployment Runbook](docs/DEPLOYMENT_RUNBOOK.md)
+- [Roadmap](docs/ROADMAP.md)
 
 ## Current Status
 
