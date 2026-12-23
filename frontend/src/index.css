@@ -240,10 +240,16 @@
 }
 
 /* Crisp warm-ink typography remapping (WCAG AA+ contrast on ivory/pearl) */
+.aegis-ivory-console h1 {
+  color: #14120e !important;
+  letter-spacing: -0.025em;
+}
 .aegis-ivory-console .text-white,
 .aegis-ivory-console .text-white\/95,
 .aegis-ivory-console .text-white\/90,
-.aegis-ivory-console .text-slate-100 {
+.aegis-ivory-console .text-slate-100,
+.aegis-ivory-console .text-\[\#f3efe7\],
+.aegis-ivory-console .text-\[\#e9e4da\] {
   color: #181611 !important;
 }
 .aegis-ivory-console .text-white\/85,
@@ -254,7 +260,9 @@
 }
 .aegis-ivory-console .text-white\/65,
 .aegis-ivory-console .text-white\/60,
-.aegis-ivory-console .text-white\/55 {
+.aegis-ivory-console .text-white\/55,
+.aegis-ivory-console .text-\[\#9c9b97\],
+.aegis-ivory-console .text-slate-400 {
   color: #5b5346 !important;
 }
 .aegis-ivory-console .text-white\/50,
@@ -263,15 +271,17 @@
 .aegis-ivory-console .text-white\/35,
 .aegis-ivory-console .text-white\/30,
 .aegis-ivory-console .text-white\/25 {
-  color: #776f60 !important;
+  color: #706859 !important;
 }
 
 /* Replace cyan accent copy inside console with brushed metallic gold (high contrast) */
 .aegis-ivory-console .text-\[\#68cad4\],
+.aegis-ivory-console .text-\[\#68cad4\]\/60,
 .aegis-ivory-console .text-\[\#7ce3ec\],
 .aegis-ivory-console .text-\[\#87cad1\],
+.aegis-ivory-console .text-\[\#9ed9df\],
 .aegis-ivory-console .text-\[\#68CAD4\] {
-  color: #8f6a1e !important;
+  color: #8a641b !important;
 }
 .aegis-ivory-console .hover\:text-white:hover {
   color: #181611 !important;
@@ -285,7 +295,7 @@
 .aegis-ivory-console .border-white\/\[0\.08\],
 .aegis-ivory-console .border-white\/\[0\.09\],
 .aegis-ivory-console .border-white\/\[0\.1\] {
-  border-color: rgba(176, 138, 62, 0.2) !important;
+  border-color: rgba(176, 138, 62, 0.22) !important;
 }
 .aegis-ivory-console .divide-white\/10 > :not(:first-child),
 .aegis-ivory-console .divide-white\/\[0\.08\] > :not(:first-child),
@@ -302,91 +312,160 @@
   color: #181611 !important;
   border-color: rgba(164, 130, 62, 0.28) !important;
   border-radius: 0.5rem;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  box-shadow: 0 1px 2px rgba(24, 20, 14, 0.03);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.aegis-ivory-console select:hover,
+.aegis-ivory-console input:hover,
+.aegis-ivory-console textarea:hover {
+  border-color: rgba(164, 130, 62, 0.48) !important;
 }
 .aegis-ivory-console input::placeholder,
 .aegis-ivory-console textarea::placeholder {
-  color: #8f8778 !important;
+  color: #847c6d !important;
 }
 .aegis-ivory-console input:focus,
 .aegis-ivory-console select:focus,
 .aegis-ivory-console textarea:focus {
   border-color: #b89244 !important;
   box-shadow: 0 0 0 3px rgba(184, 146, 68, 0.18) !important;
+  outline: none;
 }
 
 /* Elegant metallic gold primary buttons & pearl secondary buttons inside console */
 .aegis-ivory-console button[class*="bg-[#f3efe7]"],
 .aegis-ivory-console button[class*="bg-[#2f94a0]"] {
-  background: linear-gradient(135deg, #c9a456 0%, #a57d2c 100%) !important;
+  background: linear-gradient(135deg, #c9a456 0%, #9f7828 100%) !important;
   color: #ffffff !important;
-  border: 1px solid rgba(138, 102, 32, 0.4) !important;
+  border: 1px solid rgba(132, 96, 26, 0.42) !important;
   box-shadow: 0 1px 2px rgba(24, 20, 14, 0.12), inset 0 1px 0 rgba(255, 248, 225, 0.35) !important;
 }
-.aegis-ivory-console button[class*="bg-[#f3efe7]"]:hover,
-.aegis-ivory-console button[class*="bg-[#2f94a0]"]:hover {
-  background: linear-gradient(135deg, #d3b064 0%, #b08834 100%) !important;
+.aegis-ivory-console button[class*="bg-[#f3efe7]"]:hover:not(:disabled),
+.aegis-ivory-console button[class*="bg-[#2f94a0]"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d3b064 0%, #ac8430 100%) !important;
   box-shadow: 0 4px 12px rgba(165, 125, 44, 0.24), inset 0 1px 0 rgba(255, 250, 232, 0.45) !important;
+  transform: translateY(-0.5px);
+}
+/* Crisp, legible disabled state for gold primary buttons (no washed-out white-on-tan) */
+.aegis-ivory-console button[class*="bg-[#f3efe7]"]:disabled,
+.aegis-ivory-console button[class*="bg-[#2f94a0]"]:disabled {
+  background: #ece6d9 !important;
+  color: #6f6552 !important;
+  border: 1px solid rgba(164, 130, 62, 0.26) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
 }
 .aegis-ivory-console button[class*="bg-[#191c22]"] {
   background: #ffffff !important;
   color: #2f2a22 !important;
   border: 1px solid rgba(176, 138, 62, 0.28) !important;
+  box-shadow: 0 1px 2px rgba(24, 20, 14, 0.03) !important;
 }
-.aegis-ivory-console button[class*="bg-[#191c22]"]:hover {
+.aegis-ivory-console button[class*="bg-[#191c22]"]:hover:not(:disabled) {
   background: #faf6ed !important;
   border-color: rgba(176, 138, 62, 0.52) !important;
   color: #181611 !important;
+  box-shadow: 0 2px 6px rgba(140, 108, 42, 0.08) !important;
 }
 
-/* Status badges & alert banners with crisp light-mode contrast */
+/* Status badges & alert banners with crisp WCAG AA+ light-mode contrast */
 .aegis-ivory-console .text-\[\#86d9b4\],
-.aegis-ivory-console .text-\[\#7be0d3\] {
-  color: #1d6b4f !important;
+.aegis-ivory-console .text-\[\#7be0d3\],
+.aegis-ivory-console .text-emerald-400 {
+  color: #165a41 !important;
 }
 .aegis-ivory-console .text-\[\#eba0a0\],
-.aegis-ivory-console .text-\[\#f3a6a6\] {
-  color: #962b2b !important;
+.aegis-ivory-console .text-\[\#f3a6a6\],
+.aegis-ivory-console .text-\[\#f5c0c0\],
+.aegis-ivory-console .text-rose-400 {
+  color: #8a2525 !important;
 }
 .aegis-ivory-console .text-\[\#ecc383\],
 .aegis-ivory-console .text-\[\#f3cf88\],
 .aegis-ivory-console .text-\[\#f6dfa8\],
-.aegis-ivory-console .text-\[\#f1c46d\] {
-  color: #7d5616 !important;
+.aegis-ivory-console .text-\[\#f6dfa8\]\/80,
+.aegis-ivory-console .text-\[\#f6dfa8\]\/70,
+.aegis-ivory-console .text-\[\#f1c46d\],
+.aegis-ivory-console .text-amber-400 {
+  color: #6b470c !important;
+}
+.aegis-ivory-console .text-blue-400 {
+  color: #214e87 !important;
 }
 .aegis-ivory-console .text-\[\#8ccfd4\] {
-  color: #8a641b !important;
+  color: #7c5a14 !important;
 }
 .aegis-ivory-console .text-\[\#c2beb5\] {
   color: #4f483b !important;
 }
+
+/* Polished callout banners (amber warning, crimson error, emerald status) */
+.aegis-ivory-console .bg-\[\#e3a338\]\/10 {
+  background: linear-gradient(180deg, rgba(214, 166, 62, 0.11) 0%, rgba(214, 166, 62, 0.065) 100%) !important;
+  border-color: rgba(176, 126, 28, 0.34) !important;
+  border-radius: 0.75rem;
+  box-shadow: inset 3px 0 0 #b8821d, 0 1px 2px rgba(24, 20, 14, 0.03);
+}
+.aegis-ivory-console .bg-\[\#e3a338\]\/10 p {
+  color: #553d12 !important;
+  line-height: 1.55;
+}
+.aegis-ivory-console .bg-\[\#e3a338\]\/10 svg {
+  color: #a66f12 !important;
+}
 .aegis-ivory-console .bg-\[\#b83232\]\/15 {
-  background-color: rgba(185, 58, 58, 0.08) !important;
+  background-color: rgba(184, 50, 50, 0.065) !important;
+  border-color: rgba(166, 52, 52, 0.28) !important;
+  border-radius: 0.75rem;
+  box-shadow: inset 3px 0 0 #a63434;
 }
 .aegis-ivory-console .bg-\[\#0f7d72\]\/20 {
-  background-color: rgba(35, 117, 88, 0.09) !important;
-}
-.aegis-ivory-console .bg-\[\#e3a338\]\/10 {
-  background-color: rgba(196, 148, 56, 0.1) !important;
+  background-color: rgba(35, 117, 88, 0.07) !important;
+  border-color: rgba(35, 117, 88, 0.28) !important;
+  border-radius: 0.75rem;
+  box-shadow: inset 3px 0 0 #237558;
 }
 .aegis-ivory-console .border-\[\#55b0ba\]\/40,
 .aegis-ivory-console .border-\[\#68cad4\]\/40,
+.aegis-ivory-console .border-\[\#68cad4\]\/35,
 .aegis-ivory-console .border-\[\#68cad4\]\/25 {
   border-color: rgba(176, 138, 62, 0.32) !important;
+}
+
+/* Info callouts using old petrol surface become refined pearl-champagne notes */
+.aegis-ivory-console [role="note"].bg-\[\#002125\] {
+  background: linear-gradient(180deg, #fcfaf4 0%, #f7f2e7 100%) !important;
+  border-color: rgba(176, 138, 62, 0.3) !important;
+  border-radius: 0.75rem;
+  box-shadow: inset 3px 0 0 #b89244, 0 1px 2px rgba(24, 20, 14, 0.03) !important;
 }
 
 /* Hover rows */
 .aegis-ivory-console .hover\:bg-white\/\[0\.02\]:hover,
 .aegis-ivory-console .hover\:bg-white\/\[0\.03\]:hover {
-  background-color: rgba(196, 158, 76, 0.065) !important;
+  background-color: rgba(196, 158, 76, 0.07) !important;
 }
 
-/* Dark charcoal terminal / code / log blocks with subtle gold border & ivory ink */
+/* Dark charcoal terminal / code / log blocks — keep crisp light ink inside */
 .aegis-ivory-console pre {
   background-color: #181715 !important;
   color: #f3efe4 !important;
   border: 1px solid rgba(196, 158, 76, 0.32) !important;
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
+}
+.aegis-ivory-console pre,
+.aegis-ivory-console pre .text-\[\#9ed9df\],
+.aegis-ivory-console pre .text-\[\#f3efe7\],
+.aegis-ivory-console pre .text-\[\#e9e4da\],
+.aegis-ivory-console pre .text-white,
+.aegis-ivory-console pre .text-white\/80,
+.aegis-ivory-console pre .text-white\/70 {
+  color: #f3efe4 !important;
+}
+.aegis-ivory-console pre .text-\[\#68cad4\],
+.aegis-ivory-console pre .text-\[\#ecc383\],
+.aegis-ivory-console pre .text-\[\#f6dfa8\] {
+  color: #e5c67a !important;
 }
 
 /* Subtle metallic gold wordmark accent inside console sidebar */
