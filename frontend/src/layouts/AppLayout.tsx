@@ -83,10 +83,10 @@ export function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen w-full oqo-console-bg text-slate-100 flex">
+    <div className="aegis-graphite-console min-h-screen w-full oqo-console-bg text-[#e6e8ea] flex">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-[#2f94a0] focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-[#f2f4f5] focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-[#090b0c]"
       >
         Skip to main content
       </a>
@@ -97,8 +97,8 @@ export function AppLayout() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden"
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -106,29 +106,29 @@ export function AppLayout() {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 border-r border-white/[0.08] bg-[#001e22]/96 backdrop-blur-xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:translate-x-0 shadow-[4px_0_32px_rgba(0,0,0,0.28)]',
+          'fixed inset-y-0 left-0 z-50 w-[248px] border-r border-white/[0.06] bg-[#0b0d0f] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        <div className="flex h-16 items-center justify-between px-5 border-b border-white/[0.08]">
-          <Link to="/" onClick={() => setSidebarOpen(false)} className="hover:opacity-90 transition-opacity">
+        <div className="flex h-14 items-center justify-between px-4 border-b border-white/[0.06]">
+          <Link to="/" onClick={() => setSidebarOpen(false)} className="hover:opacity-85 transition-opacity">
             <AegisLogo tone="dark" />
           </Link>
           <button
-            className="lg:hidden text-white/60 hover:text-white transition-colors"
+            className="lg:hidden text-[#8a939a] hover:text-white transition-colors"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close sidebar"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Workspace Selector */}
-        <div className="px-4 py-3.5 border-b border-white/[0.08] space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="px-3 py-3 border-b border-white/[0.06] space-y-2">
+          <div className="flex items-center justify-between px-1">
             <label
               htmlFor="workspace-selector"
-              className="text-[10px] font-mono uppercase tracking-[0.16em] text-white/45"
+              className="text-[11px] font-medium text-[#757d84]"
             >
               Workspace
             </label>
@@ -139,7 +139,7 @@ export function AppLayout() {
                 setWsError('')
               }}
               aria-label="Create workspace"
-              className="inline-flex items-center gap-1 text-[10px] font-mono uppercase text-[#7ce3ec] hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[#8a939a] hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer"
             >
               <Plus className={cn('h-3 w-3 transition-transform duration-200', showCreateWs && 'rotate-45')} />
               New
@@ -149,11 +149,11 @@ export function AppLayout() {
             id="workspace-selector"
             value={activeWorkspace?.id ?? ''}
             onChange={(e) => selectWorkspace(e.target.value)}
-            className="w-full border border-white/12 bg-[#00171a]/90 px-2.5 py-1.5 text-xs text-white transition-colors hover:border-white/25 focus:border-[#68cad4] focus:outline-none"
+            className="w-full rounded-lg border border-white/[0.08] bg-[#121518] px-2.5 py-1.5 text-[12.5px] font-medium text-[#e6e8ea] transition-colors hover:border-white/[0.15] focus:outline-none"
           >
             {workspaces.map((ws) => (
               <option key={ws.id} value={ws.id}>
-                {ws.name} ({ws.role.toUpperCase()})
+                {ws.name} · {ws.role}
               </option>
             ))}
           </select>
@@ -164,7 +164,7 @@ export function AppLayout() {
                 initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                transition={{ duration: 0.22, ease: AEGIS_EASE }}
+                transition={{ duration: 0.2, ease: AEGIS_EASE }}
                 onSubmit={handleCreateWorkspace}
                 className="space-y-2 pt-1 overflow-hidden"
               >
@@ -172,23 +172,23 @@ export function AppLayout() {
                   type="text"
                   value={newWsName}
                   onChange={(e) => setNewWsName(e.target.value)}
-                  placeholder="New workspace name"
-                  className="w-full border border-white/15 bg-[#00171a] px-2.5 py-1.5 text-xs text-white placeholder:text-white/30 focus:border-[#68cad4] focus:outline-none"
+                  placeholder="Workspace name"
+                  className="w-full rounded-lg border border-white/[0.1] bg-[#121518] px-2.5 py-1.5 text-xs text-white placeholder:text-[#626970] focus:outline-none"
                 />
-                {wsError && <p className="text-[10px] text-[#f3a6a6]">{wsError}</p>}
+                {wsError && <p className="text-[11px] text-[#f09b9b] px-1">{wsError}</p>}
                 <button
                   type="submit"
                   disabled={creatingWs}
-                  className="w-full bg-[#2f94a0] py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white hover:bg-[#3ca8b5] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="w-full rounded-lg bg-[#f2f4f5] py-1.5 text-xs font-medium text-[#090b0c] hover:bg-white transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  {creatingWs ? 'Creating…' : 'Create Workspace'}
+                  {creatingWs ? 'Creating…' : 'Create workspace'}
                 </button>
               </motion.form>
             )}
           </AnimatePresence>
         </div>
 
-        <nav aria-label="Console navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+        <nav aria-label="Console navigation" className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = item.end
@@ -201,8 +201,8 @@ export function AppLayout() {
                 end={item.end}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  'relative flex items-center gap-3 px-3 py-2 text-[13px] font-medium transition-colors duration-200 group',
-                  active ? 'text-[#a3e9f0]' : 'text-white/58 hover:text-white'
+                  'relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-150 group',
+                  active ? 'text-white' : 'text-[#8c949b] hover:text-[#e6e8ea]'
                 )}
               >
                 {active && (
@@ -211,18 +211,16 @@ export function AppLayout() {
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 36 }
+                        : { type: 'spring', stiffness: 460, damping: 38 }
                     }
                     aria-hidden="true"
-                    className="absolute inset-0 bg-[#2f94a0]/[0.16] border border-[#68cad4]/30"
-                  >
-                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] bg-[#68cad4]" />
-                  </motion.span>
+                    className="absolute inset-0 rounded-lg bg-white/[0.07] border border-white/[0.06]"
+                  />
                 )}
                 <Icon
                   className={cn(
-                    'relative z-10 h-4 w-4 shrink-0 transition-transform duration-200',
-                    active ? 'text-[#68cad4]' : 'group-hover:translate-x-0.5'
+                    'relative z-10 h-[15px] w-[15px] shrink-0 transition-colors duration-150',
+                    active ? 'text-[#68cad4]' : 'text-[#687076] group-hover:text-[#b4bcc2]'
                   )}
                 />
                 <span className="relative z-10 truncate">{item.label}</span>
@@ -231,31 +229,30 @@ export function AppLayout() {
           })}
         </nav>
 
-        <div className="border-t border-white/[0.08] p-4 space-y-3 bg-[#00171a]/45">
+        <div className="border-t border-white/[0.06] p-3 space-y-2.5">
           {user && (
-            <div className="space-y-0.5 px-1">
-              <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-              <div className="text-[10.5px] font-mono text-white/45 truncate">{user.email}</div>
+            <div className="flex items-center gap-2.5 px-1.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b7f8e]/25 border border-[#2f94a0]/35 text-[11px] font-semibold text-[#9be4eb]">
+                {user.full_name.slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-medium text-[#e6e8ea] truncate">{user.full_name}</div>
+                <div className="text-[11px] text-[#6d757c] truncate">{user.email}</div>
+              </div>
             </div>
           )}
-          <div className="flex items-center justify-center gap-2 border border-[#55b0ba]/25 bg-[#0f7d72]/12 px-2.5 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#68cad4] oqo-live-dot" aria-hidden="true" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#87cad1]">
-              Live Neon Workspace
-            </span>
-          </div>
-          <div className="flex items-center justify-between px-1 pt-0.5">
+          <div className="flex items-center justify-between px-1.5 pt-1 border-t border-white/[0.05]">
             <Link
               to="/"
-              className="flex items-center gap-1.5 text-xs text-white/55 hover:text-white transition-colors"
+              className="flex items-center gap-1.5 text-[12px] text-[#7c848b] hover:text-white transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Site
+              Back to site
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 text-xs text-[#f3a6a6]/90 hover:text-white transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-[12px] text-[#7c848b] hover:text-[#f09b9b] transition-colors cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign out
@@ -265,28 +262,24 @@ export function AppLayout() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.08] bg-[#00171a]/75 backdrop-blur-xl px-5 sm:px-7">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.06] bg-[#090b0c]/80 backdrop-blur-xl px-5 sm:px-8">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
-              className="lg:hidden text-white/60 hover:text-white transition-colors"
+              className="lg:hidden text-[#8a939a] hover:text-white transition-colors"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-2 min-w-0 font-mono text-[10.5px] uppercase tracking-[0.16em]">
-              <span className="hidden sm:inline text-white/40 truncate max-w-[180px]">
-                {activeWorkspace ? activeWorkspace.name : 'Console'}
+            <div className="flex items-center gap-2 min-w-0 text-[13px]">
+              <span className="hidden sm:inline text-[#6e767d] truncate max-w-[180px]">
+                {activeWorkspace ? activeWorkspace.name : 'Workspace'}
               </span>
-              <span className="hidden sm:inline text-white/25">/</span>
-              <span className="text-[#87cad1] truncate">{currentNav.label}</span>
+              <span className="hidden sm:inline text-white/15">/</span>
+              <span className="font-medium text-[#e6e8ea] truncate">{currentNav.label}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-white/45">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#68cad4] oqo-live-dot" aria-hidden="true" />
-              RLS Enforced
-            </div>
+          <div className="flex items-center gap-2.5">
             {activeWorkspace && (
               <Badge variant="neutral" className="hidden sm:inline-flex">
                 {activeWorkspace.role}
@@ -295,12 +288,12 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="flex-1 p-5 sm:p-7 max-w-7xl w-full mx-auto focus:outline-none">
+        <main id="main-content" tabIndex={-1} className="flex-1 px-5 py-7 sm:px-8 sm:py-8 max-w-[1320px] w-full mx-auto focus:outline-none">
           <motion.div
             key={location.pathname}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: AEGIS_EASE }}
+            transition={{ duration: 0.24, ease: AEGIS_EASE }}
           >
             <Outlet />
           </motion.div>

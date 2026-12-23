@@ -15,14 +15,15 @@ export function Card({
   return (
     <div
       className={cn(
-        'transition-[border-color,background-color,box-shadow] duration-200',
+        'rounded-xl transition-[border-color,background-color,box-shadow] duration-200',
         {
-          'oqo-card-surface border border-white/[0.09] hover:border-[#68cad4]/28':
+          'bg-[#0f1214] border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] hover:border-white/[0.13]':
             variant === 'default',
-          'bg-[#073136] border border-white/15 shadow-[inset_0_1px_0_rgba(183,230,235,0.12),0_18px_48px_rgba(0,0,0,0.38)]':
+          'bg-[#15191c] border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_48px_rgba(0,0,0,0.42)]':
             variant === 'elevated',
-          'surface-glass hover:border-[#68cad4]/35': variant === 'glass',
-          'bg-transparent border border-white/12 hover:border-[#68cad4]/45':
+          'bg-[#0f1214]/80 backdrop-blur-xl border border-white/[0.08] hover:border-white/[0.14]':
+            variant === 'glass',
+          'bg-transparent border border-white/[0.09] hover:border-white/[0.18]':
             variant === 'bordered',
         },
         {

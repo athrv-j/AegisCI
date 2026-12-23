@@ -195,44 +195,60 @@
   border: 1px solid rgba(135, 202, 209, 0.16);
 }
 
-/* Bespoke OQO Console atmospheric backdrop (deep petrol + subtle teal sheen + hairline grid) */
+/* Bespoke Linear-inspired Matte Graphite Console + Surgical OQO Petrol Accent */
 .oqo-console-bg {
-  background-color: #00171a;
+  background-color: #090b0c;
   background-image:
-    radial-gradient(58% 48% at 14% 0%, rgba(47, 148, 160, 0.14) 0%, rgba(0, 23, 26, 0) 68%),
-    radial-gradient(46% 42% at 96% 100%, rgba(104, 202, 212, 0.08) 0%, rgba(0, 23, 26, 0) 70%),
-    linear-gradient(to right, rgba(135, 202, 209, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(135, 202, 209, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
+    radial-gradient(60% 42% at 50% -10%, rgba(47, 148, 160, 0.08) 0%, rgba(9, 11, 12, 0) 68%);
 }
 
-/* Subtle specular depth for console instrument cards */
+/* Harmonize legacy flat petrol card utilities across all 12 inner console pages
+   into a cohesive matte graphite luminance ladder (#090b0c -> #0f1214 -> #15191c) */
+.aegis-graphite-console .bg-\[\#002125\] {
+  background-color: #0f1214 !important;
+  border-radius: 0.75rem;
+}
+.aegis-graphite-console .bg-\[\#00171a\],
+.aegis-graphite-console .bg-\[\#001417\]\/80 {
+  background-color: #14181b !important;
+  border-radius: 0.5rem;
+}
+.aegis-graphite-console .border-white\/10 {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+.aegis-graphite-console .border-white\/15 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.aegis-graphite-console input,
+.aegis-graphite-console select,
+.aegis-graphite-console textarea {
+  border-radius: 0.5rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.aegis-graphite-console input:focus,
+.aegis-graphite-console select:focus,
+.aegis-graphite-console textarea:focus {
+  border-color: rgba(104, 202, 212, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(47, 148, 160, 0.14);
+}
+
+/* Subtle luminance depth for primary console panels (no loud neon glows) */
 .oqo-card-surface {
-  background: linear-gradient(180deg, rgba(7, 49, 54, 0.62) 0%, rgba(0, 33, 37, 0.92) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(183, 230, 235, 0.07),
-    0 12px 32px rgba(0, 8, 10, 0.28);
+  background-color: #0f1214;
+  border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-@keyframes oqoPulseLive {
-  0%, 100% {
-    opacity: 0.95;
-    box-shadow: 0 0 0 0 rgba(104, 202, 212, 0.48);
-  }
-  50% {
-    opacity: 0.6;
-    box-shadow: 0 0 0 5px rgba(104, 202, 212, 0);
-  }
+/* Crisp custom dark scrollbar inside the console */
+.aegis-graphite-console ::-webkit-scrollbar-track {
+  background: #090b0c;
 }
-
-.oqo-live-dot {
-  animation: oqoPulseLive 2.6s ease-in-out infinite;
+.aegis-graphite-console ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .oqo-live-dot {
-    animation: none;
-  }
+.aegis-graphite-console ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* Swiss architectural grid (subtle, light) */

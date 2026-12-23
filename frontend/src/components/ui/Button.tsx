@@ -12,21 +12,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center gap-2 font-semibold tracking-[0.06em] uppercase transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#55b0ba] focus-visible:ring-offset-2 focus-visible:ring-offset-[#00171a]',
+          'inline-flex items-center justify-center gap-2 rounded-lg font-medium tracking-[-0.005em] transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2f94a0]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b0c]',
           {
-            'bg-[#2f94a0] text-white hover:bg-[#3ca8b5] active:scale-[0.99]':
+            'bg-[#f2f4f5] text-[#090b0c] hover:bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] active:scale-[0.985]':
               variant === 'primary',
-            'bg-[#073136] text-white border border-white/15 hover:border-[#68cad4]/60 hover:bg-[#0b3f45]':
+            'bg-[#15191c] text-[#e4e7e9] border border-white/[0.1] hover:border-white/[0.2] hover:bg-[#1b2024]':
               variant === 'secondary',
-            'text-white/75 hover:text-white hover:bg-white/[0.06]':
+            'text-[#9ca3a8] hover:text-white hover:bg-white/[0.05]':
               variant === 'ghost',
-            'bg-[#b83232]/20 text-[#f3a6a6] border border-[#b83232]/40 hover:bg-[#b83232]/35':
+            'bg-[#e05d5d]/12 text-[#f09b9b] border border-[#e05d5d]/25 hover:bg-[#e05d5d]/20':
               variant === 'danger',
           },
           {
-            'h-8 px-3 text-[11px]': size === 'sm',
-            'h-10 px-4 text-xs': size === 'md',
-            'h-12 px-6 text-xs': size === 'lg',
+            'h-8 px-3 text-xs': size === 'sm',
+            'h-9 px-4 text-[13px]': size === 'md',
+            'h-11 px-5 text-sm': size === 'lg',
           },
           className
         )}
