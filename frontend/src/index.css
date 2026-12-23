@@ -195,61 +195,218 @@
   border: 1px solid rgba(135, 202, 209, 0.16);
 }
 
-/* Cinema Split-Tone Console Grade: Obsidian × Warm Bone × Mineral Teal × Burnished Copper */
-.oqo-console-bg {
-  background-color: #0b0c0e;
+/* ═══════════════════════════════════════════════════════════════════════════
+   AegisCI Console ONLY — Ivory & Brushed Metallic Gold Command Centre
+   Scoped strictly to .aegis-ivory-console so Landing Page & Auth remain intact.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.aegis-ivory-console {
+  color-scheme: light;
+  background-color: #f7f5f0;
   background-image:
-    radial-gradient(58% 48% at 10% -6%, rgba(75, 168, 176, 0.11) 0%, rgba(11, 12, 14, 0) 68%),
-    radial-gradient(48% 42% at 94% 104%, rgba(212, 154, 106, 0.085) 0%, rgba(11, 12, 14, 0) 70%);
+    radial-gradient(56% 44% at 8% -4%, rgba(214, 181, 108, 0.16) 0%, rgba(247, 245, 240, 0) 68%),
+    radial-gradient(48% 42% at 96% 102%, rgba(196, 158, 76, 0.11) 0%, rgba(247, 245, 240, 0) 70%),
+    linear-gradient(180deg, #faf8f4 0%, #f5f2eb 100%);
+  color: #181611;
 }
 
-/* Harmonize all 12 inner console pages into the warm-cool split-tone ladder */
-.aegis-graphite-console .bg-\[\#002125\] {
-  background-color: #131519 !important;
-  border-radius: 0.75rem;
+/* Soft pearl-white card surfaces & delicate champagne borders across all 12 pages */
+.aegis-ivory-console .oqo-card-surface,
+.aegis-ivory-console .bg-\[\#002125\],
+.aegis-ivory-console .bg-\[\#0f1214\],
+.aegis-ivory-console .bg-\[\#131519\] {
+  background: linear-gradient(180deg, #ffffff 0%, #fcfaf6 100%) !important;
+  border-color: rgba(176, 138, 62, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 1px 2px rgba(24, 20, 14, 0.04),
+    0 10px 28px rgba(140, 108, 42, 0.06) !important;
 }
-.aegis-graphite-console .bg-\[\#00171a\],
-.aegis-graphite-console .bg-\[\#001417\]\/80 {
-  background-color: #191c22 !important;
+
+.aegis-ivory-console .bg-\[\#00171a\],
+.aegis-ivory-console .bg-\[\#001417\]\/80,
+.aegis-ivory-console .bg-\[\#14181b\],
+.aegis-ivory-console .bg-\[\#191c22\],
+.aegis-ivory-console .bg-\[\#00171a\]\/70,
+.aegis-ivory-console .bg-\[\#00171a\]\/60 {
+  background-color: #f4f0e7 !important;
+  border-color: rgba(176, 138, 62, 0.2) !important;
+}
+
+.aegis-ivory-console .bg-white\/\[0\.02\],
+.aegis-ivory-console .bg-white\/\[0\.03\],
+.aegis-ivory-console .bg-white\/\[0\.04\],
+.aegis-ivory-console .bg-white\/\[0\.05\] {
+  background-color: rgba(176, 138, 62, 0.055) !important;
+}
+
+/* Crisp warm-ink typography remapping (WCAG AA+ contrast on ivory/pearl) */
+.aegis-ivory-console .text-white,
+.aegis-ivory-console .text-white\/95,
+.aegis-ivory-console .text-white\/90,
+.aegis-ivory-console .text-slate-100 {
+  color: #181611 !important;
+}
+.aegis-ivory-console .text-white\/85,
+.aegis-ivory-console .text-white\/80,
+.aegis-ivory-console .text-white\/75,
+.aegis-ivory-console .text-white\/70 {
+  color: #3f392f !important;
+}
+.aegis-ivory-console .text-white\/65,
+.aegis-ivory-console .text-white\/60,
+.aegis-ivory-console .text-white\/55 {
+  color: #5b5346 !important;
+}
+.aegis-ivory-console .text-white\/50,
+.aegis-ivory-console .text-white\/45,
+.aegis-ivory-console .text-white\/40,
+.aegis-ivory-console .text-white\/35,
+.aegis-ivory-console .text-white\/30,
+.aegis-ivory-console .text-white\/25 {
+  color: #776f60 !important;
+}
+
+/* Replace cyan accent copy inside console with brushed metallic gold (high contrast) */
+.aegis-ivory-console .text-\[\#68cad4\],
+.aegis-ivory-console .text-\[\#7ce3ec\],
+.aegis-ivory-console .text-\[\#87cad1\],
+.aegis-ivory-console .text-\[\#68CAD4\] {
+  color: #8f6a1e !important;
+}
+.aegis-ivory-console .hover\:text-white:hover {
+  color: #181611 !important;
+}
+
+/* Delicate champagne gold borders & dividers */
+.aegis-ivory-console .border-white\/10,
+.aegis-ivory-console .border-white\/15,
+.aegis-ivory-console .border-white\/\[0\.06\],
+.aegis-ivory-console .border-white\/\[0\.07\],
+.aegis-ivory-console .border-white\/\[0\.08\],
+.aegis-ivory-console .border-white\/\[0\.09\],
+.aegis-ivory-console .border-white\/\[0\.1\] {
+  border-color: rgba(176, 138, 62, 0.2) !important;
+}
+.aegis-ivory-console .divide-white\/10 > :not(:first-child),
+.aegis-ivory-console .divide-white\/\[0\.08\] > :not(:first-child),
+.aegis-ivory-console .divide-white\/\[0\.07\] > :not(:first-child),
+.aegis-ivory-console .divide-white\/\[0\.05\] > :not(:first-child) {
+  border-color: rgba(176, 138, 62, 0.14) !important;
+}
+
+/* Inputs, selects & textareas — pearl surface with refined gold focus ring */
+.aegis-ivory-console input,
+.aegis-ivory-console select,
+.aegis-ivory-console textarea {
+  background-color: #ffffff !important;
+  color: #181611 !important;
+  border-color: rgba(164, 130, 62, 0.28) !important;
   border-radius: 0.5rem;
-}
-.aegis-graphite-console .border-white\/10 {
-  border-color: rgba(243, 239, 231, 0.075) !important;
-}
-.aegis-graphite-console .border-white\/15 {
-  border-color: rgba(243, 239, 231, 0.12) !important;
-}
-.aegis-graphite-console input,
-.aegis-graphite-console select,
-.aegis-graphite-console textarea {
-  border-radius: 0.5rem;
-  color: #f3efe7;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.aegis-graphite-console input:focus,
-.aegis-graphite-console select:focus,
-.aegis-graphite-console textarea:focus {
-  border-color: rgba(75, 168, 176, 0.6) !important;
-  box-shadow: 0 0 0 3px rgba(75, 168, 176, 0.16);
+.aegis-ivory-console input::placeholder,
+.aegis-ivory-console textarea::placeholder {
+  color: #8f8778 !important;
+}
+.aegis-ivory-console input:focus,
+.aegis-ivory-console select:focus,
+.aegis-ivory-console textarea:focus {
+  border-color: #b89244 !important;
+  box-shadow: 0 0 0 3px rgba(184, 146, 68, 0.18) !important;
 }
 
-/* Subtle luminance depth for primary console panels */
-.oqo-card-surface {
-  background: linear-gradient(180deg, rgba(24, 27, 33, 0.92) 0%, rgba(18, 20, 25, 0.98) 100%);
-  border-radius: 0.75rem;
-  box-shadow: inset 0 1px 0 rgba(243, 239, 231, 0.055), 0 10px 28px rgba(0, 0, 0, 0.28);
+/* Elegant metallic gold primary buttons & pearl secondary buttons inside console */
+.aegis-ivory-console button[class*="bg-[#f3efe7]"],
+.aegis-ivory-console button[class*="bg-[#2f94a0]"] {
+  background: linear-gradient(135deg, #c9a456 0%, #a57d2c 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(138, 102, 32, 0.4) !important;
+  box-shadow: 0 1px 2px rgba(24, 20, 14, 0.12), inset 0 1px 0 rgba(255, 248, 225, 0.35) !important;
+}
+.aegis-ivory-console button[class*="bg-[#f3efe7]"]:hover,
+.aegis-ivory-console button[class*="bg-[#2f94a0]"]:hover {
+  background: linear-gradient(135deg, #d3b064 0%, #b08834 100%) !important;
+  box-shadow: 0 4px 12px rgba(165, 125, 44, 0.24), inset 0 1px 0 rgba(255, 250, 232, 0.45) !important;
+}
+.aegis-ivory-console button[class*="bg-[#191c22]"] {
+  background: #ffffff !important;
+  color: #2f2a22 !important;
+  border: 1px solid rgba(176, 138, 62, 0.28) !important;
+}
+.aegis-ivory-console button[class*="bg-[#191c22]"]:hover {
+  background: #faf6ed !important;
+  border-color: rgba(176, 138, 62, 0.52) !important;
+  color: #181611 !important;
 }
 
-/* Crisp custom dark scrollbar inside the console */
-.aegis-graphite-console ::-webkit-scrollbar-track {
-  background: #0b0c0e;
+/* Status badges & alert banners with crisp light-mode contrast */
+.aegis-ivory-console .text-\[\#86d9b4\],
+.aegis-ivory-console .text-\[\#7be0d3\] {
+  color: #1d6b4f !important;
 }
-.aegis-graphite-console ::-webkit-scrollbar-thumb {
-  background: rgba(243, 239, 231, 0.14);
+.aegis-ivory-console .text-\[\#eba0a0\],
+.aegis-ivory-console .text-\[\#f3a6a6\] {
+  color: #962b2b !important;
+}
+.aegis-ivory-console .text-\[\#ecc383\],
+.aegis-ivory-console .text-\[\#f3cf88\],
+.aegis-ivory-console .text-\[\#f6dfa8\],
+.aegis-ivory-console .text-\[\#f1c46d\] {
+  color: #7d5616 !important;
+}
+.aegis-ivory-console .text-\[\#8ccfd4\] {
+  color: #8a641b !important;
+}
+.aegis-ivory-console .text-\[\#c2beb5\] {
+  color: #4f483b !important;
+}
+.aegis-ivory-console .bg-\[\#b83232\]\/15 {
+  background-color: rgba(185, 58, 58, 0.08) !important;
+}
+.aegis-ivory-console .bg-\[\#0f7d72\]\/20 {
+  background-color: rgba(35, 117, 88, 0.09) !important;
+}
+.aegis-ivory-console .bg-\[\#e3a338\]\/10 {
+  background-color: rgba(196, 148, 56, 0.1) !important;
+}
+.aegis-ivory-console .border-\[\#55b0ba\]\/40,
+.aegis-ivory-console .border-\[\#68cad4\]\/40,
+.aegis-ivory-console .border-\[\#68cad4\]\/25 {
+  border-color: rgba(176, 138, 62, 0.32) !important;
+}
+
+/* Hover rows */
+.aegis-ivory-console .hover\:bg-white\/\[0\.02\]:hover,
+.aegis-ivory-console .hover\:bg-white\/\[0\.03\]:hover {
+  background-color: rgba(196, 158, 76, 0.065) !important;
+}
+
+/* Dark charcoal terminal / code / log blocks with subtle gold border & ivory ink */
+.aegis-ivory-console pre {
+  background-color: #181715 !important;
+  color: #f3efe4 !important;
+  border: 1px solid rgba(196, 158, 76, 0.32) !important;
+  border-radius: 0.5rem;
+}
+
+/* Subtle metallic gold wordmark accent inside console sidebar */
+.aegis-ivory-console aside a span > span {
+  color: #a37b2d !important;
+}
+.aegis-ivory-console aside svg circle {
+  fill: #b89244 !important;
+}
+
+/* Crisp light champagne scrollbar inside console */
+.aegis-ivory-console ::-webkit-scrollbar-track {
+  background: #f5f2eb;
+}
+.aegis-ivory-console ::-webkit-scrollbar-thumb {
+  background: rgba(164, 130, 62, 0.28);
   border-radius: 9999px;
 }
-.aegis-graphite-console ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 154, 106, 0.4);
+.aegis-ivory-console ::-webkit-scrollbar-thumb:hover {
+  background: rgba(164, 130, 62, 0.5);
 }
 
 /* Swiss architectural grid (subtle, light) */

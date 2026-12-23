@@ -72,7 +72,7 @@ function AnimatedCount({ value }: { value: number }) {
       return
     }
     const controls = animate(prevRef.current, value, {
-      duration: 0.55,
+      duration: 0.5,
       ease: AEGIS_EASE,
       onUpdate: (latest) => setDisplay(Math.round(latest)),
     })
@@ -165,9 +165,9 @@ export function OverviewPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 pb-1">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[#f3efe7]">Overview</h1>
-          <p className="text-[13.5px] text-[#9c9b97] mt-0.5">
-            {activeWorkspace ? activeWorkspace.name : 'Workspace'} · live runtime security activity
+          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-[#181611]">Overview</h1>
+          <p className="text-[13.5px] text-[#6a6254] mt-0.5">
+            {activeWorkspace ? activeWorkspace.name : 'Workspace'} · live runtime security command centre
           </p>
         </div>
         <Button size="sm" variant="secondary" onClick={loadWorkspaceData} disabled={loading}>
@@ -183,13 +183,13 @@ export function OverviewPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#e05d5d]/25 bg-[#e05d5d]/10 px-4 py-3 text-xs text-[#f09b9b]"
+          className="rounded-xl border border-[#b93a3a]/25 bg-[#b93a3a]/8 px-4 py-3 text-xs text-[#8f2929]"
         >
           {error}
         </div>
       )}
 
-      {/* Clean KPI Row */}
+      {/* KPI Row — Soft Pearl Cards + Delicate Champagne Gold Borders */}
       <motion.div
         variants={staggerContainerVariants}
         initial="hidden"
@@ -202,17 +202,21 @@ export function OverviewPage() {
             <motion.div key={kpi.key} variants={fadeUpVariants}>
               <Link
                 to={kpi.to}
-                className="group block rounded-xl border border-[#f3efe7]/[0.075] bg-[#131519] p-5 shadow-[inset_0_1px_0_rgba(243,239,231,0.045)] transition-[border-color,background-color] duration-200 hover:border-[#d49a6a]/35 hover:bg-[#171a20]"
+                className="group relative block overflow-hidden rounded-xl border border-[#b89244]/22 bg-gradient-to-b from-white to-[#fcfaf6] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(24,20,14,0.04),0_10px_28px_rgba(140,108,42,0.06)] transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#b89244]/48 hover:shadow-[0_12px_32px_rgba(165,125,44,0.11)]"
               >
-                <div className="flex items-center justify-between text-[#8f8e88]">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#c9a456]/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-250"
+                />
+                <div className="flex items-center justify-between text-[#6d6455]">
                   <span className="text-[12.5px] font-medium">{kpi.label}</span>
-                  <Icon className="h-4 w-4 text-[#70716e] group-hover:text-[#d49a6a] transition-colors" />
+                  <Icon className="h-4 w-4 text-[#a88234] transition-transform duration-200 group-hover:scale-110" />
                 </div>
                 <div className="mt-4 flex items-baseline justify-between">
-                  <span className="text-[32px] font-semibold leading-none tracking-[-0.04em] text-[#f3efe7]">
-                    {loading ? <span className="text-white/25">—</span> : <AnimatedCount value={kpi.value} />}
+                  <span className="text-[32px] font-semibold leading-none tracking-[-0.04em] text-[#181611]">
+                    {loading ? <span className="text-[#b5ac9b]">—</span> : <AnimatedCount value={kpi.value} />}
                   </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-white/20 group-hover:text-[#8a939a] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#b5a47d] group-hover:text-[#8f6a1e] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                 </div>
               </Link>
             </motion.div>
@@ -220,46 +224,47 @@ export function OverviewPage() {
         })}
       </motion.div>
 
-      {/* Real Data Visualization Row (Recharts — uses actual live Neon counts) */}
+      {/* Pipeline Bar Chart & Recent Verdicts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 rounded-xl border border-white/[0.07] bg-[#0f1214] p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
+        <div className="lg:col-span-8 rounded-xl border border-[#b89244]/22 bg-gradient-to-b from-white to-[#fcfaf6] p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(24,20,14,0.04),0_10px_28px_rgba(140,108,42,0.06)]">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h2 className="text-[14px] font-semibold text-white">Pipeline records</h2>
-              <p className="text-[12px] text-[#757d84] mt-0.5">
-                Stored entries across each security stage
+              <h2 className="text-[14.5px] font-semibold text-[#181611]">Pipeline records</h2>
+              <p className="text-[12px] text-[#756c5c] mt-0.5">
+                Live entries recorded across each security stage
               </p>
             </div>
             <Link
               to="/app/audit"
-              className="text-[12px] text-[#8a939a] hover:text-white transition-colors"
+              className="text-[12px] font-medium text-[#8f6a1e] hover:text-[#5c4310] transition-colors"
             >
               Audit log →
             </Link>
           </div>
-          <div className="h-[220px] w-full">
+          <div className="h-[225px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={pipelineChartData} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
                 <XAxis
                   dataKey="stage"
-                  axisLine={false}
+                  axisLine={{ stroke: 'rgba(176,138,62,0.2)' }}
                   tickLine={false}
-                  tick={{ fill: '#757d84', fontSize: 11 }}
+                  tick={{ fill: '#6d6455', fontSize: 11 }}
                 />
                 <YAxis
                   allowDecimals={false}
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: '#626970', fontSize: 11 }}
+                  tick={{ fill: '#8a8172', fontSize: 11 }}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                  cursor={{ fill: 'rgba(184,146,68,0.08)' }}
                   contentStyle={{
-                    backgroundColor: '#15191c',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    backgroundColor: '#181715',
+                    border: '1px solid rgba(201,164,86,0.42)',
                     borderRadius: '8px',
                     fontSize: '12px',
-                    color: '#f2f4f5',
+                    color: '#f3efe4',
+                    boxShadow: '0 8px 24px rgba(24,20,14,0.18)',
                   }}
                 />
                 <Bar dataKey="count" radius={[5, 5, 0, 0]} maxBarSize={36}>
@@ -268,10 +273,12 @@ export function OverviewPage() {
                       key={entry.stage}
                       fill={
                         entry.count > 0
-                          ? idx % 2 === 0
-                            ? '#4ba8b0'
-                            : '#d49a6a'
-                          : 'rgba(243,239,231,0.06)'
+                          ? idx % 3 === 0
+                            ? '#b08834'
+                            : idx % 3 === 1
+                              ? '#d1b063'
+                              : '#7a7264'
+                          : 'rgba(176,138,62,0.14)'
                       }
                     />
                   ))}
@@ -281,18 +288,18 @@ export function OverviewPage() {
           </div>
         </div>
 
-        {/* Verdict Breakdown & Audit Health */}
-        <div className="lg:col-span-4 rounded-xl border border-white/[0.07] bg-[#0f1214] p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] flex flex-col justify-between gap-5">
+        {/* Verdict Breakdown & Audit Integrity */}
+        <div className="lg:col-span-4 rounded-xl border border-[#b89244]/22 bg-gradient-to-b from-white to-[#fcfaf6] p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(24,20,14,0.04),0_10px_28px_rgba(140,108,42,0.06)] flex flex-col justify-between gap-5">
           <div>
-            <h2 className="text-[14px] font-semibold text-white">Recent verdicts</h2>
-            <p className="text-[12px] text-[#757d84] mt-0.5">
-              Based on latest {decisions.length} decision{decisions.length === 1 ? '' : 's'}
+            <h2 className="text-[14.5px] font-semibold text-[#181611]">Recent verdicts</h2>
+            <p className="text-[12px] text-[#756c5c] mt-0.5">
+              Latest {decisions.length} decision{decisions.length === 1 ? '' : 's'}
             </p>
             <div className="mt-5 space-y-3.5">
               {[
-                { label: 'Allow', count: verdictBreakdown.allow, color: '#4dbd8c' },
-                { label: 'Escalate', count: verdictBreakdown.escalate, color: '#d9a04e' },
-                { label: 'Deny', count: verdictBreakdown.deny, color: '#d96c6c' },
+                { label: 'Allow', count: verdictBreakdown.allow, color: '#237558' },
+                { label: 'Escalate', count: verdictBreakdown.escalate, color: '#b5842a' },
+                { label: 'Deny', count: verdictBreakdown.deny, color: '#a63a3a' },
               ].map((item) => {
                 const pct =
                   verdictBreakdown.total > 0
@@ -301,12 +308,12 @@ export function OverviewPage() {
                 return (
                   <div key={item.label} className="space-y-1.5">
                     <div className="flex items-center justify-between text-[12.5px]">
-                      <span className="text-[#c5cbd0]">{item.label}</span>
-                      <span className="font-mono text-[11.5px] text-[#8a939a] tabular-nums">
+                      <span className="font-medium text-[#3f392f]">{item.label}</span>
+                      <span className="font-mono text-[11.5px] text-[#756c5c] tabular-nums">
                         {item.count} · {pct}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[#ebe4d4] overflow-hidden">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${pct}%` }}
@@ -323,9 +330,9 @@ export function OverviewPage() {
 
           <Link
             to="/app/audit"
-            className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#14181b] px-3.5 py-2.5 text-[12px] hover:border-white/[0.15] transition-colors"
+            className="flex items-center justify-between rounded-lg border border-[#b89244]/24 bg-[#f7f3ea] px-3.5 py-2.5 text-[12px] hover:border-[#b89244]/50 transition-colors"
           >
-            <span className="text-[#9ca3a8]">Audit chain integrity</span>
+            <span className="font-medium text-[#4f483b]">Audit chain integrity</span>
             <Badge
               variant={auditIntact === null ? 'neutral' : auditIntact ? 'verified' : 'blocked'}
             >
@@ -337,35 +344,35 @@ export function OverviewPage() {
 
       {/* Recent Activity Split */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        {/* Recent Action Proposals */}
-        <div className="rounded-xl border border-white/[0.07] bg-[#0f1214] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
-            <h2 className="text-[14px] font-semibold text-white">Action proposals</h2>
+        {/* Action Proposals */}
+        <div className="rounded-xl border border-[#b89244]/22 bg-gradient-to-b from-white to-[#fcfaf6] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(24,20,14,0.04),0_10px_28px_rgba(140,108,42,0.06)]">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#b89244]/16">
+            <h2 className="text-[14.5px] font-semibold text-[#181611]">Action proposals</h2>
             <Link
               to="/app/agent-lab"
-              className="text-[12px] text-[#8a939a] hover:text-white transition-colors"
+              className="text-[12px] font-medium text-[#8f6a1e] hover:text-[#5c4310] transition-colors"
             >
               Agent Lab →
             </Link>
           </div>
           {loading ? (
-            <div className="px-5 py-10 text-center text-xs text-[#6d757c]">Loading…</div>
+            <div className="px-5 py-10 text-center text-xs text-[#756c5c]">Loading…</div>
           ) : proposals.length === 0 ? (
-            <div className="px-5 py-10 text-center text-xs text-[#6d757c]">
+            <div className="px-5 py-10 text-center text-xs text-[#756c5c]">
               No proposals yet. Run a task in Agent Lab to inspect live checks.
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.05]">
+            <ul className="divide-y divide-[#b89244]/14">
               {proposals.map((p) => (
                 <li
                   key={p.id}
-                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
+                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#b89244]/[0.05] transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="text-[13px] font-medium text-[#e6e8ea] truncate">
+                    <div className="text-[13px] font-medium text-[#181611] truncate">
                       {p.summary}
                     </div>
-                    <div className="font-mono text-[11px] text-[#6d757c] truncate mt-0.5">
+                    <div className="font-mono text-[11px] text-[#756c5c] truncate mt-0.5">
                       {p.tool_name}
                       {p.target_path ? ` · ${p.target_path}` : ''}
                     </div>
@@ -387,50 +394,50 @@ export function OverviewPage() {
           )}
         </div>
 
-        {/* Recent Security Decisions */}
-        <div className="rounded-xl border border-white/[0.07] bg-[#0f1214] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
-            <h2 className="text-[14px] font-semibold text-white">Security decisions</h2>
+        {/* Security Decisions */}
+        <div className="rounded-xl border border-[#b89244]/22 bg-gradient-to-b from-white to-[#fcfaf6] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(24,20,14,0.04),0_10px_28px_rgba(140,108,42,0.06)]">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#b89244]/16">
+            <h2 className="text-[14.5px] font-semibold text-[#181611]">Security decisions</h2>
             <Link
               to="/app/policies"
-              className="text-[12px] text-[#8a939a] hover:text-white transition-colors"
+              className="text-[12px] font-medium text-[#8f6a1e] hover:text-[#5c4310] transition-colors"
             >
               Policy Engine →
             </Link>
           </div>
           {loading ? (
-            <div className="px-5 py-10 text-center text-xs text-[#6d757c]">Loading…</div>
+            <div className="px-5 py-10 text-center text-xs text-[#756c5c]">Loading…</div>
           ) : decisions.length === 0 ? (
-            <div className="px-5 py-10 text-center text-xs text-[#6d757c]">
+            <div className="px-5 py-10 text-center text-xs text-[#756c5c]">
               No decisions yet. Evaluate a proposal in Policy Engine.
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.05]">
+            <ul className="divide-y divide-[#b89244]/14">
               {decisions.map((d) => (
                 <li
                   key={d.id}
-                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
+                  className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#b89244]/[0.05] transition-colors"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-medium text-[#e6e8ea] truncate">
+                    <div className="text-[13px] font-medium text-[#181611] truncate">
                       {d.reason}
                     </div>
                     <div className="mt-1.5 flex items-center gap-2.5">
-                      <div className="h-1 w-20 rounded-full bg-white/[0.07] overflow-hidden">
+                      <div className="h-1 w-20 rounded-full bg-[#ebe4d4] overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{
                             width: `${Math.min(100, Math.max(0, d.drift_score))}%`,
                             backgroundColor:
                               d.drift_score >= 60
-                                ? '#e05d5d'
+                                ? '#a63a3a'
                                 : d.drift_score >= 30
-                                  ? '#e0a63b'
-                                  : '#2fb37c',
+                                  ? '#b5842a'
+                                  : '#237558',
                           }}
                         />
                       </div>
-                      <span className="font-mono text-[11px] text-[#6d757c] tabular-nums">
+                      <span className="font-mono text-[11px] text-[#756c5c] tabular-nums">
                         drift {d.drift_score}/100
                       </span>
                     </div>
