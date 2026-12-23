@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: test
+      APP_DEBUG: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Python syntax and bytecode compile check
+        run: python -m compileall -q app tests
+
+      # Offline-safe unit, schema, migration-DDL, isolation, and production-config checks.
+      # No production Neon/PostgreSQL credentials are used in CI.
+      # DB-dependent integration suites (tests/test_phase6_auth_workspaces.py through
+      # tests/test_phase20_security_suite.py) require a dedicated PostgreSQL/Neon test
+      # database and are not silently skipped here.
+      - name: Run offline-safe pytest suite
+        run: |
+          python -m pytest \
+            tests/test_config.py \
+            tests/test_health_api.py \
+            tests/test_migrations.py \
+            tests/test_models.py \
+            tests/test_workspace_isolation.py \
+            tests/test_phase21_prod_config.py
+
+  frontend:
+    name: Frontend (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
