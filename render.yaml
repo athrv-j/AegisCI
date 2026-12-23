@@ -5,7 +5,7 @@ services:
     name: aegisci-api
     runtime: docker
     region: ohio
-    plan: starter
+    plan: free
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
