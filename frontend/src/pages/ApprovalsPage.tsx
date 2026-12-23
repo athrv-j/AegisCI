@@ -53,6 +53,7 @@ interface ApprovalItem {
   binding_message: string | null
   require_separation_of_duties: boolean
   min_approvers: number
+  approvals_count?: number | null
   required_roles: string[]
   idempotency_key: string | null
   status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | string
@@ -188,7 +189,7 @@ export function ApprovalsPage() {
   const runAction = async (
     kind: 'approve' | 'reject' | 'cancel' | 'expire',
     body: Record<string, unknown>,
-    successMsg: string
+    successMsg: string | ((updated: ApprovalItem) => string)
   ) => {
     if (!activeWorkspace || !accessToken || !selected) return
     setError('')
@@ -204,7 +205,7 @@ export function ApprovalsPage() {
       setSelected(updated)
       setActionNote('')
       setRejectReason('')
-      setNotice(successMsg)
+      setNotice(typeof successMsg === 'string' ? successMsg : successMsg(updated))
       await loadList()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : `Unable to ${kind} approval request.`)
@@ -506,6 +507,11 @@ export function ApprovalsPage() {
                 <div className="border border-white/10 bg-[#00171a] p-3 space-y-3">
                   <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#87cad1]">
                     Reviewer Decisions
+                    {selected.min_approvers > 1 && (
+                      <span className="ml-2">
+                        {selected.approvals_count ?? '–'} of {selected.min_approvers} approvals
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <input
@@ -521,7 +527,10 @@ export function ApprovalsPage() {
                         void runAction(
                           'approve',
                           { note: actionNote.trim() || null },
-                          'Request approved. Execution still requires Phase 15 gate verification.'
+                          (updated) =>
+                            updated.status === 'approved'
+                              ? 'Request approved. Execution still requires Phase 15 gate verification.'
+                              : `Approval recorded: ${updated.approvals_count} of ${updated.min_approvers}. Another person must approve too.`
                         )
                       }
                     >

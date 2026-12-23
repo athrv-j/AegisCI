@@ -18,6 +18,7 @@ from app.repositories.workspace_repo import get_workspace_record, paginate_query
 from app.schemas.common import ApiMeta, ApiResponse
 from app.schemas.resources import PaginatedData
 from app.services.approval_workflow import (
+    APPROVAL_EVENT_TYPES,
     add_comment,
     approve_request,
     cancel_request,
@@ -118,6 +119,7 @@ class ApprovalOut(BaseModel):
     binding_message: str | None = None
     require_separation_of_duties: bool
     min_approvers: int
+    approvals_count: int | None = None  # only set when events are loaded
     required_roles: list[str]
     idempotency_key: str | None = None
     status: str
@@ -160,6 +162,11 @@ class ApprovalOut(BaseModel):
             binding_message=binding_message,
             require_separation_of_duties=a.require_separation_of_duties,
             min_approvers=a.min_approvers,
+            approvals_count=(
+                len({e.actor_user_id for e in events if e.event_type in APPROVAL_EVENT_TYPES and e.actor_user_id})
+                if events is not None
+                else None
+            ),
             required_roles=a.required_roles_json or [],
             idempotency_key=a.idempotency_key,
             status=a.status.value,

@@ -5,6 +5,7 @@ Manages PENDING -> APPROVED | REJECTED | EXPIRED | CANCELLED transitions with:
   verification result, action, target, and requested parameters.
 - Separation-of-duties (blocks self-approval when required by policy/sensitivity).
 - Strict role-based authorization.
+- Quorum: `min_approvers` different people must approve; one rejection is final.
 - Required rejection reason.
 - Auto-expiry enforcement, replay/duplicate prevention, and append-only event log.
 - In-app status ONLY — never claims email/Slack delivery.
@@ -58,6 +59,9 @@ SENSITIVE_ACTION_TYPES: frozenset[str] = frozenset(
         "modify_secret",
     }
 )
+
+# "approval_recorded" counts towards the quorum; "approved" is the one that completes it.
+APPROVAL_EVENT_TYPES = ("approval_recorded", "approved")
 
 DEFAULT_REQUIRED_ROLES: list[str] = [
     WorkspaceRole.OWNER.value,
@@ -402,6 +406,22 @@ def create_approval_request_from_decision(
     return approval, False
 
 
+def _lock(db: Session, approval: ApprovalRequest) -> None:
+    """Re-read the request under a row lock so simultaneous reviews cannot overwrite each other."""
+    db.refresh(approval, with_for_update=True)
+
+
+def approver_ids(db: Session, approval: ApprovalRequest) -> set[uuid.UUID]:
+    """Different people who approved this request, from the append-only event log."""
+    rows = db.query(ApprovalEvent.actor_user_id).filter(
+        ApprovalEvent.workspace_id == approval.workspace_id,
+        ApprovalEvent.approval_request_id == approval.id,
+        ApprovalEvent.event_type.in_(APPROVAL_EVENT_TYPES),
+        ApprovalEvent.actor_user_id.is_not(None),
+    )
+    return {row[0] for row in rows}
+
+
 def _assert_transition(approval: ApprovalRequest, target: ApprovalStatus) -> None:
     allowed = ALLOWED_APPROVAL_TRANSITIONS.get(approval.status, frozenset())
     if target not in allowed:
@@ -420,6 +440,7 @@ def approve_request(
     actor_role: str,
     note: str | None = None,
 ) -> ApprovalRequest:
+    _lock(db, approval)
     if expire_if_overdue(db, approval):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -449,26 +470,41 @@ def approve_request(
             detail=f"Cannot approve stale or modified request: {binding_reason}",
         )
 
-    approval.status = ApprovalStatus.APPROVED
-    approval.resolved_by_user_id = actor_user_id
-    approval.resolved_at = datetime.now(timezone.utc)
-    approval.resolution_note = note or "Approved by reviewer (execution still requires Phase 15 gate checks)."
+    earlier = approver_ids(db, approval)
+    if actor_user_id in earlier:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You already approved this request. Another person must approve it.",
+        )
+    count = len(earlier) + 1
+    complete = count >= approval.min_approvers
+    if complete:
+        approval.status = ApprovalStatus.APPROVED
+        approval.resolved_by_user_id = actor_user_id
+        approval.resolved_at = datetime.now(timezone.utc)
+        approval.resolution_note = (
+            note or "Approved by reviewer (execution still requires Phase 15 gate checks)."
+        )
+    event_note = note or (
+        approval.resolution_note if complete else f"Approval {count} of {approval.min_approvers}."
+    )
+    progress = {"approvals": count, "min_approvers": approval.min_approvers}
     _append_event(
         db,
         approval=approval,
         actor_user_id=actor_user_id,
-        event_type="approved",
+        event_type="approved" if complete else "approval_recorded",
         from_status=ApprovalStatus.PENDING.value,
-        to_status=ApprovalStatus.APPROVED.value,
-        note=approval.resolution_note,
-        details={"actor_role": actor_role, "executed": False},
+        to_status=approval.status.value,
+        note=event_note,
+        details={"actor_role": actor_role, "executed": False, **progress},
     )
     from app.services.audit_receipts import append_audit_receipt
 
     append_audit_receipt(
         db,
         workspace_id=workspace_id,
-        event_type="approval_approved",
+        event_type="approval_approved" if complete else "approval_recorded",
         event_ref_type="approval_request",
         event_ref_id=str(approval.id),
         decision_id=approval.decision_id,
@@ -480,10 +516,11 @@ def approve_request(
         policy_version_snapshot=approval.policy_version_snapshot,
         actor_user_id=actor_user_id,
         envelope={
-            "status": "approved",
+            "status": approval.status.value,
             "actor_role": actor_role,
             "binding_sha256": approval.binding_sha256,
-            "note": approval.resolution_note,
+            "note": event_note,
+            **progress,
             "executed": False,
         },
     )
@@ -507,6 +544,7 @@ def reject_request(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="A rejection reason (at least 3 characters) is required.",
         )
+    _lock(db, approval)
     if expire_if_overdue(db, approval):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -567,6 +605,7 @@ def cancel_request(
     actor_role: str,
     reason: str | None = None,
 ) -> ApprovalRequest:
+    _lock(db, approval)
     if expire_if_overdue(db, approval):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -628,6 +667,7 @@ def expire_request(
     actor_user_id: uuid.UUID,
     reason: str | None = None,
 ) -> ApprovalRequest:
+    _lock(db, approval)
     _assert_transition(approval, ApprovalStatus.EXPIRED)
     note = (reason or "").strip() or "Marked expired by workspace administrator."
     approval.status = ApprovalStatus.EXPIRED

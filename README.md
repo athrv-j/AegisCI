@@ -70,6 +70,8 @@ spec:
   allowed_resources: ["docs/**"]
 ```
 
+To require several approvers, add `approval_requirements: {actions: [publish_release], min_approvers: 2}` under `spec`. That many different people must approve, the requester does not count, and one rejection is final.
+
 AI suggestions need a live model (`LLM_API_URL`, `LLM_MODEL`, `LLM_API_KEY`: any OpenAI-compatible endpoint; some providers charge). Without one the feature is switched off. The model only suggests: fixed rules require human approval for high-risk actions, nothing is saved automatically, and an owner or admin must activate the contract.
 
 ## Documentation

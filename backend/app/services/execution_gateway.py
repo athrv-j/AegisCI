@@ -567,6 +567,11 @@ def evaluate_execution_gates(
                 "ESCALATED",
             )
         else:
+            from app.services.approval_workflow import (
+                approver_ids,
+                verify_approval_binding_integrity,
+            )
+
             appr_exp = _utc(latest_approval.expires_at)
             if latest_approval.status == ApprovalStatus.REJECTED:
                 add_gate("approval_satisfied", False, "Approval request was REJECTED.", "DENIED")
@@ -579,9 +584,17 @@ def evaluate_execution_gates(
                 )
             elif appr_exp is not None and appr_exp <= ts:
                 add_gate("approval_satisfied", False, "Approval request has expired.", "ESCALATED")
+            elif (
+                latest_approval.min_approvers > 1
+                and (got := len(approver_ids(db, latest_approval))) < latest_approval.min_approvers
+            ):
+                add_gate(
+                    "approval_satisfied",
+                    False,
+                    f"Only {got} of {latest_approval.min_approvers} required people approved.",
+                    "ESCALATED",
+                )
             elif latest_approval.binding_sha256:
-                from app.services.approval_workflow import verify_approval_binding_integrity
-
                 ok_bind, bind_msg = verify_approval_binding_integrity(
                     db, workspace_id=workspace_id, approval=latest_approval
                 )

@@ -320,6 +320,7 @@ export function AuditExplorerPage() {
               <option value="">All event types</option>
               <option value="policy_decision">policy_decision</option>
               <option value="approval_created">approval_created</option>
+              <option value="approval_recorded">approval_recorded</option>
               <option value="approval_approved">approval_approved</option>
               <option value="approval_rejected">approval_rejected</option>
               <option value="approval_cancelled">approval_cancelled</option>
