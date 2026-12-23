@@ -12,15 +12,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-[10px] font-medium tracking-[-0.005em] transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1b7f8e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f3f4f6]',
+          'inline-flex items-center justify-center gap-2 rounded-lg font-medium tracking-[-0.005em] transition-all duration-150 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ba8b0]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0c0e]',
           {
-            'aegis-dark-pill bg-[#002125] text-white hover:bg-[#0a363c] shadow-[0_1px_2px_rgba(0,33,37,0.2)] active:scale-[0.985]':
+            'bg-[#f3efe7] text-[#111317] hover:bg-[#faf7f0] shadow-[0_1px_2px_rgba(0,0,0,0.3)] active:scale-[0.985]':
               variant === 'primary',
-            'bg-white text-[#0b0f12] border border-[#0a0d0e]/[0.13] hover:bg-[#f7f8fa] hover:border-[#0a0d0e]/[0.22] shadow-[0_1px_2px_rgba(10,13,14,0.04)]':
+            'bg-[#191c22] text-[#e9e4da] border border-[#f3efe7]/[0.11] hover:border-[#d49a6a]/45 hover:bg-[#20242c]':
               variant === 'secondary',
-            'text-[#4b5659] hover:text-[#0b0f12] hover:bg-[#0a0d0e]/[0.05]':
+            'text-[#9c9b97] hover:text-[#f3efe7] hover:bg-[#f3efe7]/[0.05]':
               variant === 'ghost',
-            'bg-[#fef3f2] text-[#b42318] border border-[#fecdca] hover:bg-[#fee4e2]':
+            'bg-[#d96c6c]/12 text-[#eba0a0] border border-[#d96c6c]/26 hover:bg-[#d96c6c]/20':
               variant === 'danger',
           },
           {

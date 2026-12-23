@@ -195,163 +195,61 @@
   border: 1px solid rgba(135, 202, 209, 0.16);
 }
 
-/* ═══ OQO Studio Light Console (matches Landing Page silver/alabaster/petrol DNA) ═══ */
+/* Cinema Split-Tone Console Grade: Obsidian × Warm Bone × Mineral Teal × Burnished Copper */
 .oqo-console-bg {
-  background-color: #f3f4f6;
+  background-color: #0b0c0e;
   background-image:
-    radial-gradient(65% 40% at 88% 0%, rgba(47, 148, 160, 0.06) 0%, rgba(243, 244, 246, 0) 70%);
+    radial-gradient(58% 48% at 10% -6%, rgba(75, 168, 176, 0.11) 0%, rgba(11, 12, 14, 0) 68%),
+    radial-gradient(48% 42% at 94% 104%, rgba(212, 154, 106, 0.085) 0%, rgba(11, 12, 14, 0) 70%);
 }
 
-/* Surface & border harmonization across all 12 inner console pages */
-.aegis-studio-light .bg-\[\#002125\]:not(.aegis-dark-pill) {
-  background-color: #ffffff !important;
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(10, 13, 14, 0.04), 0 8px 24px -16px rgba(10, 13, 14, 0.08);
-}
-.aegis-studio-light .bg-\[\#00171a\],
-.aegis-studio-light .bg-\[\#00171a\]\/70,
-.aegis-studio-light .bg-\[\#001417\]\/80 {
-  background-color: #f7f8fa !important;
-  border-radius: 0.625rem;
-}
-.aegis-studio-light .bg-white\/5,
-.aegis-studio-light .bg-white\/\[0\.02\],
-.aegis-studio-light .bg-white\/\[0\.03\],
-.aegis-studio-light .bg-white\/\[0\.04\],
-.aegis-studio-light .bg-white\/\[0\.06\],
-.aegis-studio-light .bg-white\/\[0\.07\] {
-  background-color: #f2f4f6 !important;
-}
-.aegis-studio-light .hover\:bg-white\/\[0\.03\]:hover,
-.aegis-studio-light .hover\:bg-white\/\[0\.02\]:hover {
-  background-color: #f5f7f9 !important;
-}
-
-/* Hairline borders & dividers */
-.aegis-studio-light .border-white\/10,
-.aegis-studio-light .border-white\/12,
-.aegis-studio-light .border-white\/\[0\.06\],
-.aegis-studio-light .border-white\/\[0\.07\] {
-  border-color: rgba(10, 13, 14, 0.08) !important;
-}
-.aegis-studio-light .border-white\/15,
-.aegis-studio-light .border-white\/25,
-.aegis-studio-light .border-white\/\[0\.15\] {
-  border-color: rgba(10, 13, 14, 0.13) !important;
-}
-.aegis-studio-light .divide-white\/10 > :not(:first-child),
-.aegis-studio-light .divide-white\/\[0\.08\] > :not(:first-child),
-.aegis-studio-light .divide-white\/\[0\.07\] > :not(:first-child),
-.aegis-studio-light .divide-white\/\[0\.05\] > :not(:first-child) {
-  border-color: rgba(10, 13, 14, 0.07) !important;
-}
-
-/* Typography contrast mapping for existing inner pages */
-.aegis-studio-light .text-white,
-.aegis-studio-light .text-white\/90,
-.aegis-studio-light .text-white\/85 {
-  color: #0b0f12 !important;
-}
-.aegis-studio-light .text-white\/80,
-.aegis-studio-light .text-white\/75,
-.aegis-studio-light .text-white\/70 {
-  color: #344048 !important;
-}
-.aegis-studio-light .text-white\/65,
-.aegis-studio-light .text-white\/60,
-.aegis-studio-light .text-white\/55 {
-  color: #556068 !important;
-}
-.aegis-studio-light .text-white\/50,
-.aegis-studio-light .text-white\/45,
-.aegis-studio-light .text-white\/40,
-.aegis-studio-light .text-white\/25,
-.aegis-studio-light .text-white\/20 {
-  color: #707b84 !important;
-}
-
-/* Accent & semantic ink tuned for light backgrounds (WCAG AA contrast) */
-.aegis-studio-light .text-\[\#68cad4\],
-.aegis-studio-light .text-\[\#7ce3ec\],
-.aegis-studio-light .text-\[\#87cad1\],
-.aegis-studio-light .text-\[\#9ed9df\] {
-  color: #0e6b78 !important;
-}
-.aegis-studio-light .text-\[\#7be0d3\] {
-  color: #067647 !important;
-}
-.aegis-studio-light .text-\[\#f3a6a6\],
-.aegis-studio-light .text-\[\#f5c0c0\],
-.aegis-studio-light .text-\[\#f09b9b\] {
-  color: #b42318 !important;
-}
-.aegis-studio-light .text-\[\#f6dfa8\],
-.aegis-studio-light .text-\[\#f1c46d\],
-.aegis-studio-light .text-\[\#f3cf88\] {
-  color: #9a5b08 !important;
-}
-
-/* Notice / alert surface tints tuned for light canvas */
-.aegis-studio-light .bg-\[\#b83232\]\/15,
-.aegis-studio-light .bg-\[\#b83232\]\/20 {
-  background-color: #fef3f2 !important;
-  border-color: #fecdca !important;
+/* Harmonize all 12 inner console pages into the warm-cool split-tone ladder */
+.aegis-graphite-console .bg-\[\#002125\] {
+  background-color: #131519 !important;
   border-radius: 0.75rem;
 }
-.aegis-studio-light .bg-\[\#0f7d72\]\/20,
-.aegis-studio-light .bg-\[\#0f7d72\]\/15 {
-  background-color: #eef8f9 !important;
-  border-color: #b8e3e8 !important;
+.aegis-graphite-console .bg-\[\#00171a\],
+.aegis-graphite-console .bg-\[\#001417\]\/80 {
+  background-color: #191c22 !important;
+  border-radius: 0.5rem;
+}
+.aegis-graphite-console .border-white\/10 {
+  border-color: rgba(243, 239, 231, 0.075) !important;
+}
+.aegis-graphite-console .border-white\/15 {
+  border-color: rgba(243, 239, 231, 0.12) !important;
+}
+.aegis-graphite-console input,
+.aegis-graphite-console select,
+.aegis-graphite-console textarea {
+  border-radius: 0.5rem;
+  color: #f3efe7;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.aegis-graphite-console input:focus,
+.aegis-graphite-console select:focus,
+.aegis-graphite-console textarea:focus {
+  border-color: rgba(75, 168, 176, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(75, 168, 176, 0.16);
+}
+
+/* Subtle luminance depth for primary console panels */
+.oqo-card-surface {
+  background: linear-gradient(180deg, rgba(24, 27, 33, 0.92) 0%, rgba(18, 20, 25, 0.98) 100%);
   border-radius: 0.75rem;
-}
-.aegis-studio-light .bg-\[\#e3a338\]\/10 {
-  background-color: #fffaeb !important;
-  border-color: #fedf89 !important;
-  border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 rgba(243, 239, 231, 0.055), 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
-/* Preserve white ink inside intentionally dark buttons & active nav pills */
-.aegis-studio-light .aegis-dark-pill,
-.aegis-studio-light .aegis-dark-pill *,
-.aegis-studio-light button.bg-\[\#2f94a0\],
-.aegis-studio-light button.bg-\[\#002125\].aegis-dark-pill {
-  color: #ffffff !important;
+/* Crisp custom dark scrollbar inside the console */
+.aegis-graphite-console ::-webkit-scrollbar-track {
+  background: #0b0c0e;
 }
-.aegis-studio-light .aegis-dark-pill.bg-\[\#002125\] {
-  background-color: #002125 !important;
-}
-
-/* Crisp light inputs & focus rings */
-.aegis-studio-light input,
-.aegis-studio-light select,
-.aegis-studio-light textarea {
-  background-color: #ffffff !important;
-  color: #0b0f12 !important;
-  border-color: rgba(10, 13, 14, 0.14) !important;
-  border-radius: 0.625rem;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-.aegis-studio-light input::placeholder,
-.aegis-studio-light textarea::placeholder {
-  color: #8c969f !important;
-}
-.aegis-studio-light input:focus,
-.aegis-studio-light select:focus,
-.aegis-studio-light textarea:focus {
-  border-color: #1b7f8e !important;
-  box-shadow: 0 0 0 3px rgba(27, 127, 142, 0.12);
-}
-
-/* Clean light scrollbar inside console */
-.aegis-studio-light ::-webkit-scrollbar-track {
-  background: #f3f4f6;
-}
-.aegis-studio-light ::-webkit-scrollbar-thumb {
-  background: rgba(10, 13, 14, 0.16);
+.aegis-graphite-console ::-webkit-scrollbar-thumb {
+  background: rgba(243, 239, 231, 0.14);
   border-radius: 9999px;
 }
-.aegis-studio-light ::-webkit-scrollbar-thumb:hover {
-  background: rgba(10, 13, 14, 0.3);
+.aegis-graphite-console ::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 154, 106, 0.4);
 }
 
 /* Swiss architectural grid (subtle, light) */

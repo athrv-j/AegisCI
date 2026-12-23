@@ -15,15 +15,15 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl transition-[border-color,box-shadow] duration-200',
+        'rounded-xl transition-[border-color,background-color,box-shadow] duration-200',
         {
-          'bg-white border border-[#0a0d0e]/[0.08] shadow-[0_1px_2px_rgba(10,13,14,0.04),0_8px_24px_-16px_rgba(10,13,14,0.08)] hover:border-[#0a0d0e]/[0.14]':
+          'oqo-card-surface border border-[#f3efe7]/[0.075] hover:border-[#f3efe7]/[0.14]':
             variant === 'default',
-          'bg-white border border-[#0a0d0e]/[0.1] shadow-[0_12px_36px_-12px_rgba(10,13,14,0.14)]':
+          'bg-[#191c22] border border-[#f3efe7]/[0.12] shadow-[inset_0_1px_0_rgba(243,239,231,0.07),0_18px_48px_rgba(0,0,0,0.44)]':
             variant === 'elevated',
-          'bg-white/80 backdrop-blur-md border border-[#0a0d0e]/[0.08]':
+          'bg-[#131519]/80 backdrop-blur-xl border border-[#f3efe7]/[0.08] hover:border-[#4ba8b0]/30':
             variant === 'glass',
-          'bg-transparent border border-[#0a0d0e]/[0.1] hover:border-[#1b7f8e]/45':
+          'bg-transparent border border-[#f3efe7]/[0.09] hover:border-[#d49a6a]/40':
             variant === 'bordered',
         },
         {
