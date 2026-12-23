@@ -417,7 +417,7 @@ export function OqoBeadCapsuleScene({
   const fallback = (
     <div className="flex h-full w-full items-center justify-center">
       <img
-        src="/assets/oqo-sphere.png"
+        src="/assets/oqo-sphere.webp"
         alt="AegisCI verification particle cluster"
         className="aegis-gold-render h-full max-h-[340px] w-auto object-contain opacity-95"
       />

@@ -56,9 +56,9 @@ Implemented adaptive WebGL quality tiers (`950` / `1,550` / `1,900` beads), off-
 
 ### 3. Design System Refinement — `IN PROGRESS`
 Core visual tokens, Gilroy font hierarchy, brand mark, landing page composition, and console shell/pages match the approved OQO direction. Remaining work:
-- Convert `oqo-sphere.png` (`2.03 MB`) and `oqo-swarm-detail.png` (`3.06 MB`) to WebP/AVIF (preserving originals in `oqo-assets/`).
+- Done: `oqo-sphere` and `oqo-swarm-detail` are now WebP (5.09 MB to 0.71 MB). The PNG originals remain in Git history.
 - Complete multi-viewport visual regression sweep (large desktop, laptop, tablet, mobile).
-- Optional cleanup of unused Vite template files (`src/App.css`, `src/assets/*`, `public/icons.svg`, legacy `SecurityGatewayScene.tsx`).
+- Done: removed files that nothing imported (Vite template files, `SecurityGatewayScene.tsx`, `ModulePlaceholder.tsx`, `demoData.ts`, `pathMatcher.ts`).
 
 ### 4. Backend Architecture — `VERIFIED COMPLETE`
 FastAPI application factory (`backend/app/main.py`), Pydantic Settings, structured JSON logging with URL credential redaction, `RequestContextMiddleware` (`X-Request-ID`, timing header), centralized exception handling, CORS via environment variables, `/api/health`, `/api/health/database`, `/api/v1/status`, and 19 passing `pytest` checks.

@@ -450,7 +450,7 @@ export function LandingPage() {
               fallback={
                 <div className="flex h-full w-full items-center justify-center">
                   <img
-                    src="/assets/oqo-sphere.png"
+                    src="/assets/oqo-sphere.webp"
                     alt="AegisCI 3D bead swarm"
                     className="aegis-gold-render h-[340px] w-auto object-contain"
                   />
@@ -575,7 +575,7 @@ export function LandingPage() {
               />
               <div className="oqo-sphere-parallax relative z-10 w-full max-w-[680px]">
                 <img
-                  src="/assets/oqo-sphere.png"
+                  src="/assets/oqo-sphere.webp"
                   alt="High-resolution 3D particle sphere representing unverified agent proposals"
                   loading="lazy"
                   decoding="async"
@@ -666,11 +666,11 @@ export function LandingPage() {
               </p>
             </div>
 
-            {/* Horizontal Pill Mask showcasing the ACTUAL oqo-swarm-detail.png Blender render */}
+            {/* Horizontal Pill Mask showcasing the ACTUAL oqo-swarm-detail.webp Blender render */}
             <div className="relative mb-14 h-[190px] sm:h-[260px] lg:h-[310px] w-full rounded-full overflow-hidden border border-[#c9a456]/25 bg-[#1e1b15]">
               <div className="oqo-macro-parallax absolute -inset-x-[8%] -inset-y-[18%] w-[116%] h-[136%]">
                 <img
-                  src="/assets/oqo-swarm-detail.png"
+                  src="/assets/oqo-swarm-detail.webp"
                   alt="Macro detail of 3D verification swarm from OQO Blender assets"
                   loading="lazy"
                   decoding="async"
