@@ -434,9 +434,9 @@ export function LandingPage() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: -22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.95, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute right-[2.2vw] sm:right-[2.8vw] top-[clamp(66px,11vh,120px)] z-20 select-none"
+            className="pointer-events-none absolute right-[2vw] sm:right-[2.6vw] top-[clamp(62px,15vh,165px)] z-20 select-none"
           >
-            <h1 className="text-[clamp(4rem,min(15vw,21vh),14.5rem)] font-extrabold leading-[0.8] tracking-[-0.05em] text-[#050707]">
+            <h1 className="text-[clamp(4.8rem,min(18vw,28vh),18rem)] font-extrabold leading-[0.8] tracking-[-0.055em] text-[#050707]">
               AEGIS
             </h1>
           </motion.div>
@@ -448,11 +448,11 @@ export function LandingPage() {
             animate={{ opacity: 1, scaleX: 1 }}
             transition={{ duration: 1.25, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
             aria-hidden="true"
-            className="oqo-pill-frame pointer-events-none absolute left-[12.2%] right-[3.4%] top-[53%] -translate-y-1/2 h-[clamp(124px,min(18vw,31vh),250px)] z-10 origin-left"
+            className="oqo-pill-frame pointer-events-none absolute left-[11%] right-[2.8%] top-[57%] -translate-y-1/2 h-[clamp(142px,min(20.5vw,35vh),295px)] z-10 origin-left"
           />
 
           {/* Interactive 3D Glossy Bead Swarm (sphere -> capsule morph!) */}
-          <div className="absolute inset-x-0 top-[53%] -translate-y-1/2 h-[clamp(300px,min(56vw,78vh),620px)] z-20">
+          <div className="absolute inset-x-0 top-[57%] -translate-y-1/2 h-[clamp(340px,min(58vw,82vh),680px)] z-20">
             <Suspense
               fallback={
                 <div className="flex h-full w-full items-center justify-center">
@@ -486,9 +486,9 @@ export function LandingPage() {
             }
             animate={{ x: 0, opacity: 1, scale: 1 }}
             transition={{ duration: 1.15, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-[2.2vw] sm:left-[3vw] top-[53%] -translate-y-1/2 z-30 text-[#050707] hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+            className="absolute left-[2vw] sm:left-[2.8vw] top-[57%] -translate-y-1/2 z-30 text-[#050707] hover:scale-110 active:scale-95 transition-transform cursor-pointer"
           >
-            <OqoChevron className="w-[clamp(28px,5.2vw,68px)] h-auto" />
+            <OqoChevron className="w-[clamp(32px,5.8vw,78px)] h-auto" />
           </motion.button>
 
           {/* Bottom Editorial Metadata Grid (exact laptop.mp4 layout) */}

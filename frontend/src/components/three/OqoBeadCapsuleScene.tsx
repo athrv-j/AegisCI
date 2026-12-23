@@ -5,10 +5,10 @@ import * as THREE from 'three'
 
 export type VerdictMode = 'allow' | 'deny' | 'escalate'
 
-// Capsule coordinates in rig space (tightened vertically to account for perspective z > 0)
-const CAPSULE_LEFT = -3.65
-const CAPSULE_RIGHT = 4.55
-const CAPSULE_HALF_H = 0.84
+// Capsule coordinates in rig space — calibrated to fill the glass pill cleanly with zero edge clipping
+const CAPSULE_LEFT = -3.95
+const CAPSULE_RIGHT = 4.82
+const CAPSULE_HALF_H = 0.94
 const CAPSULE_CAP_LEFT_CENTER = CAPSULE_LEFT + CAPSULE_HALF_H
 const CAPSULE_CAP_RIGHT_CENTER = CAPSULE_RIGHT - CAPSULE_HALF_H
 
@@ -122,20 +122,20 @@ function BeadSwarm({ verdict, replayKey, reducedMotion, activeFilter, tier }: Be
 
       const uRaw = rng()
       const u =
-        uRaw < 0.8
-          ? Math.pow(rng(), 0.82) * 0.78
-          : 0.72 + Math.pow(rng(), 0.68) * 0.28
-      const radial = Math.pow(rng(), 0.58)
+        uRaw < 0.82
+          ? Math.pow(rng(), 0.88) * 0.82
+          : 0.74 + Math.pow(rng(), 0.74) * 0.26
+      const radial = Math.pow(rng(), 0.5)
       const angle = rng() * Math.PI * 2
-      const zSpread = (rng() - 0.5) * 0.72
+      const zSpread = (rng() - 0.5) * 0.76
 
       const rPick = rng()
-      let radius = 0.055 + rng() * 0.05
-      if (rPick > 0.92) radius = 0.112 + rng() * 0.026
-      else if (rPick < 0.3) radius = 0.03 + rng() * 0.024
+      let radius = 0.072 + rng() * 0.06
+      if (rPick > 0.88) radius = 0.138 + rng() * 0.034
+      else if (rPick < 0.25) radius = 0.04 + rng() * 0.028
 
-      const pad = radius * 1.08
-      const innerHalfH = Math.max(0.12, CAPSULE_HALF_H - pad)
+      const pad = radius * 1.04
+      const innerHalfH = Math.max(0.16, CAPSULE_HALF_H - pad)
 
       arr[i] = {
         sx,
@@ -210,7 +210,7 @@ function BeadSwarm({ verdict, replayKey, reducedMotion, activeFilter, tier }: Be
     invalidate()
   }, [beadCount, targetColors, invalidate])
 
-  const rigScale = Math.min(0.95, Math.max(0.42, viewport.width / 10.6))
+  const rigScale = Math.min(1.0, Math.max(0.45, viewport.width / 10.6))
 
   useFrame((_, rawDelta) => {
     const mesh = meshRef.current
@@ -268,13 +268,13 @@ function BeadSwarm({ verdict, replayKey, reducedMotion, activeFilter, tier }: Be
 
       const swirl = s.angle + t * (0.42 + s.speed * 1.35) * ((i & 1) === 0 ? 1 : -1)
       const cyRaw =
-        Math.sin(swirl) * capYLimit * s.radial * 0.96 +
+        Math.sin(swirl) * capYLimit * s.radial * 1.01 +
         Math.sin(t * 1.2 + s.phase) * s.wobble * 0.14
       const cyBase = cyRaw < -capYLimit ? -capYLimit : cyRaw > capYLimit ? capYLimit : cyRaw
-      const czBase = Math.cos(swirl) * 0.42 * s.radial + s.zSpread * 0.18
+      const czBase = Math.cos(swirl) * 0.44 * s.radial + s.zSpread * 0.18
 
-      const tailFade = uFlow > 0.72 ? Math.max(0.28, Math.min(1, 1 - (uFlow - 0.72) * 2.25)) : 1
-      const sizeMorph = 1.08 + (Math.max(0.32, tailFade) - 1.08) * morph
+      const tailFade = uFlow > 0.74 ? Math.max(0.38, Math.min(1, 1 - (uFlow - 0.74) * 2.0)) : 1
+      const sizeMorph = 1.12 + (Math.max(0.42, tailFade) - 1.12) * morph
 
       let x = sxRot + (cxBase - sxRot) * morph
       let y = syRot + (cyBase - syRot) * morph
@@ -331,11 +331,11 @@ function BeadSwarm({ verdict, replayKey, reducedMotion, activeFilter, tier }: Be
       <instancedMesh ref={meshRef} args={[undefined, undefined, beadCount]} frustumCulled={false}>
         <sphereGeometry args={[1, widthSegments, heightSegments]} />
         <meshPhysicalMaterial
-          roughness={0.13}
-          metalness={0.14}
+          roughness={0.11}
+          metalness={0.15}
           clearcoat={1.0}
-          clearcoatRoughness={0.07}
-          reflectivity={0.94}
+          clearcoatRoughness={0.05}
+          reflectivity={0.96}
         />
       </instancedMesh>
     </group>
