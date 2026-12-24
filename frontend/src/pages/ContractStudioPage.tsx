@@ -489,7 +489,7 @@ export function ContractStudioPage() {
                   }}
                   className={`w-full text-left border p-4 transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#55b0ba] bg-[#2f94a0]/15'
+                      ? 'border-[#b89244] bg-[#fdf8ec]'
                       : 'border-white/10 bg-[#002125] hover:border-white/25'
                   }`}
                 >

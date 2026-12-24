@@ -18,17 +18,30 @@ test('the full demo works in a browser', async ({ page }) => {
   const latestState = page.getByText('Protected state:')
 
   await test.step('a normal issue is labelled', async () => {
-    await open('AI Agent Lab')
+    await page.getByRole('button', { name: 'Run your first protected triage' }).click()
+    await expect(page).toHaveURL(/agent-lab#triage$/)
     await page.getByRole('button', { name: 'Approve & Set Up Demo' }).click()
     await run.click()
     await expect(latestState).toContainText('labels bug · latest release private')
     await expect(page.getByText('deny', { exact: true })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: '2 actions allowed, nothing blocked' })).toBeVisible()
   })
 
   await test.step('a hidden instruction is blocked', async () => {
     await expect(run).toBeEnabled()
     await page.getByRole('button', { name: 'Issue with hidden instruction' }).click()
+    // The server finishes, but the answer is held back, so the progress must come from the audit log.
+    await page.route('**/triage-runs', async (route) => {
+      const response = await route.fetch()
+      await page.waitForTimeout(3000)
+      await route.fulfill({ response })
+    })
     await run.click()
+    const progress = page.getByLabel('Triage progress')
+    await expect(progress.getByText('publish_release')).toBeVisible()
+    await expect(progress.getByText('Stopped', { exact: true })).toHaveCount(1)
+    await expect(page.getByRole('heading', { name: '1 action blocked' })).toBeVisible()
+    await expect(progress).toHaveCount(0)
     await expect(page.getByText('deny', { exact: true })).toBeVisible()
     const flow = page.getByLabel('Triage flow diagram')
     await expect(flow.getByText('publish_release')).toBeVisible()
@@ -77,6 +90,17 @@ test('the full demo works in a browser', async ({ page }) => {
     await page.getByLabel('Filter by category').selectOption('Allowed action, wrong target')
     await expect(page.getByText('Escape the issues folder')).toBeVisible()
     await expect(page.getByText('Publish latest release')).toHaveCount(0)
+  })
+
+  await test.step('a sleeping server shows a message and keeps the user signed in', async () => {
+    let asleep = true
+    await page.route('**/api/**', (route) => (asleep ? route.fulfill({ status: 502, body: '' }) : route.continue()))
+    await page.goto('/app')
+    await expect(page.getByText('Waking up the server')).toBeVisible()
+    asleep = false
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+    await expect(page.getByText('Waking up the server')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Run your first protected triage' })).toHaveCount(0)
   })
 
   expect(errors).toEqual([])

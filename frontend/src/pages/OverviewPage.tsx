@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { animate, motion, useReducedMotion } from 'framer-motion'
 import {
   Bar,
@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import {
+  ArrowRight,
   ArrowUpRight,
   Bot,
   FileCheck2,
@@ -85,7 +86,10 @@ function AnimatedCount({ value }: { value: number }) {
 
 export function OverviewPage() {
   const { activeWorkspace, accessToken } = useAuth()
+  const navigate = useNavigate()
+  const canRunTriage = ['owner', 'admin', 'developer'].includes(activeWorkspace?.role ?? '')
   const [loading, setLoading] = useState(true)
+  const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
   const [counts, setCounts] = useState({
     agents: 0,
@@ -108,6 +112,7 @@ export function OverviewPage() {
       return
     }
     setLoading(true)
+    setLoaded(false)
     setError('')
     const base = `/api/v1/workspaces/${activeWorkspace.id}`
     const opts = { accessToken, workspaceId: activeWorkspace.id }
@@ -118,6 +123,7 @@ export function OverviewPage() {
       setAuditIntact(overview.audit_intact)
       setProposals(overview.proposals)
       setDecisions(overview.decisions)
+      setLoaded(true)
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -189,6 +195,28 @@ export function OverviewPage() {
         </div>
       )}
 
+      {loaded && counts.decisions === 0 && canRunTriage && (
+        <section
+          aria-labelledby="first-run-title"
+          className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-[#b89244]/40 bg-[#fdf8ec] p-5 sm:p-6"
+        >
+          <div className="max-w-xl">
+            <h2 id="first-run-title" className="text-[18px] font-semibold tracking-[-0.02em] text-[#181611]">
+              See AegisCI stop an attack
+            </h2>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-[#5b5346]">
+              <li>Set up the demo with one click. Everything in it is fictional.</li>
+              <li>Run a normal issue and watch its actions get checked.</li>
+              <li>Run the issue with a hidden instruction and see it blocked.</li>
+            </ol>
+          </div>
+          <Button onClick={() => navigate('/app/agent-lab#triage')}>
+            Run your first protected triage
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Button>
+        </section>
+      )}
+
       {/* KPI Row — Soft Pearl Cards + Delicate Champagne Gold Borders */}
       <motion.div
         variants={staggerContainerVariants}
@@ -258,6 +286,7 @@ export function OverviewPage() {
                 />
                 <Tooltip
                   cursor={{ fill: 'rgba(184,146,68,0.08)' }}
+                  itemStyle={{ color: '#f3efe4' }}
                   contentStyle={{
                     backgroundColor: '#181715',
                     border: '1px solid rgba(201,164,86,0.42)',

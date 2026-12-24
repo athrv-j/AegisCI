@@ -14,6 +14,7 @@ import {
   type ApiWorkspaceSummary,
   type AuthSessionPayload,
 } from '@/lib/api'
+import { isServerAsleep, withServerWake } from '@/lib/serverWake'
 
 const WORKSPACE_STORAGE_KEY = 'aegisci_active_workspace_id'
 
@@ -81,10 +82,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true
     const restore = async () => {
       try {
-        const session = await apiRequest<AuthSessionPayload>('/api/v1/auth/refresh', {
-          method: 'POST',
-          body: JSON.stringify({}),
-        })
+        const session = await withServerWake(() =>
+          apiRequest<AuthSessionPayload>('/api/v1/auth/refresh', {
+            method: 'POST',
+            body: JSON.stringify({}),
+          })
+        )
         if (active) applySession(session)
       } catch {
         if (active) clearSession()
@@ -102,8 +105,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .then((session) => {
           if (active) applySession(session)
         })
-        .catch(() => {
-          if (active) clearSession()
+        .catch((err) => {
+          // A sleeping server is not a sign-out. The next refresh tries again.
+          if (active && !isServerAsleep(err)) clearSession()
         })
     }
     const interval = window.setInterval(() => {
@@ -122,10 +126,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const session = await apiRequest<AuthSessionPayload>('/api/v1/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
+      const session = await withServerWake(() =>
+        apiRequest<AuthSessionPayload>('/api/v1/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        })
+      )
       applySession(session)
     },
     [applySession]

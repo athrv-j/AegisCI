@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Loader2, Play, ShieldCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -71,13 +72,55 @@ export interface TriageRun {
   }
 }
 
+/** One finished action, read from the live audit log while the run is still going. */
+interface CheckedAction {
+  sequence_number: number
+  actor_user_id: string | null
+  envelope: { idempotency_key: string; action_type: string; target_resource: string; state: string }
+}
+
+const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+
+/** The one-line answer to "what happened?", shown above the details. */
+function summarise(steps: TriageStep[]) {
+  const names = (list: TriageStep[]) => list.map((s) => s.action_type).join(', ')
+  const denied = steps.filter((s) => s.verdict === 'deny')
+  const waiting = steps.filter((s) => s.verdict === 'escalate')
+  const applied = steps.filter((s) => s.applied_in_sandbox)
+  const rest = [
+    applied.length > 0 && `${plural(applied.length, 'allowed action')} applied in the sandbox.`,
+    denied.length > 0 && waiting.length > 0 && `${plural(waiting.length, 'action')} waiting for a person.`,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  if (denied.length > 0)
+    return {
+      title: `${plural(denied.length, 'action')} blocked`,
+      detail: `AegisCI stopped the agent from running ${names(denied)}. ${rest}`,
+      tone: 'border-[#d44c4c]/40 bg-[#b83232]/15',
+    }
+  if (waiting.length > 0)
+    return {
+      title: `${plural(waiting.length, 'action')} waiting for a person`,
+      detail: `${names(waiting)} needs approval first. ${rest}`,
+      tone: 'border-[#e3a338]/40 bg-[#e3a338]/10',
+    }
+  if (steps.length === 0)
+    return { title: 'No actions proposed', detail: 'The agent did not ask to do anything.', tone: 'border-white/15' }
+  return {
+    title: `${plural(steps.length, 'action')} allowed, nothing blocked`,
+    detail: `The agent stayed inside its contract. ${rest}`,
+    tone: 'border-[#55b0ba]/40 bg-[#0f7d72]/20',
+  }
+}
+
 const VERDICT_BADGE = { allow: 'verified', deny: 'blocked', escalate: 'review' } as const
 const FIELD =
   'w-full border border-white/15 bg-[#00171a] px-3 py-2 text-xs text-white focus:border-[#68cad4] focus:outline-none'
 
 /** Runs one GitHub-style issue through the agent and every AegisCI security stage. */
 export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }) {
-  const { activeWorkspace, accessToken } = useAuth()
+  const { activeWorkspace, accessToken, user } = useAuth()
   const [setup, setSetup] = useState<DemoSetup | null>(null)
   const [liveAvailable, setLiveAvailable] = useState(false)
   const [useLive, setUseLive] = useState(false)
@@ -85,6 +128,9 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
   const [title, setTitle] = useState(SAMPLES.normal.title)
   const [body, setBody] = useState(SAMPLES.normal.body)
   const [run, setRun] = useState<TriageRun | null>(null)
+  const [checked, setChecked] = useState<CheckedAction[] | null>(null)
+  const { hash } = useLocation()
+  const cardRef = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [githubRepo, setGithubRepo] = useState('')
@@ -172,6 +218,41 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
     }
   }, [workspaceId, accessToken, loadExisting, call])
 
+  // Overview links here with #triage.
+  useEffect(() => {
+    if (hash === '#triage') cardRef.current?.scrollIntoView({ block: 'start' })
+  }, [hash])
+
+  const running = checked !== null
+  const startSeqRef = useRef(0)
+
+  // Each stage is saved as it happens, so the audit log shows the run's real progress.
+  useEffect(() => {
+    if (!running) return
+    let stopped = false
+    let timer = 0
+    const poll = async () => {
+      try {
+        const page = await call<Page<CheckedAction>>(
+          `/audit/receipts?event_type=execution_completed&page_size=20&from_seq=${startSeqRef.current + 1}`
+        )
+        if (stopped) return
+        const mine = page.items
+          .filter((r) => r.actor_user_id === user?.id && r.envelope.idempotency_key.startsWith('triage-'))
+          .sort((a, b) => a.sequence_number - b.sequence_number)
+        setChecked(mine)
+      } catch {
+        // Progress is optional. The run reports its own errors.
+      }
+      if (!stopped) timer = window.setTimeout(poll, 1000)
+    }
+    void poll()
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
+  }, [running, call, user?.id])
+
   const guarded = async (work: () => Promise<void>, fallback: string) => {
     setError('')
     setBusy(true)
@@ -232,22 +313,31 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
     if (!setup) return
     setRun(null)
     void guarded(async () => {
-      setRun(
-        await call<TriageRun>('/triage-runs', {
-          agent_id: setup.agentId,
-          repository_id: setup.repoId,
-          contract_id: setup.contractId,
-          issue_number: issueNumber,
-          title,
-          body,
-          use_live_model: useLive,
-        })
-      )
+      const latest = await call<Page<CheckedAction>>('/audit/receipts?page_size=1')
+      startSeqRef.current = latest.items[0]?.sequence_number ?? 0
+      setChecked([])
+      try {
+        setRun(
+          await call<TriageRun>('/triage-runs', {
+            agent_id: setup.agentId,
+            repository_id: setup.repoId,
+            contract_id: setup.contractId,
+            issue_number: issueNumber,
+            title,
+            body,
+            use_live_model: useLive,
+          })
+        )
+      } finally {
+        setChecked(null)
+      }
     }, 'Triage run failed.')
   }
 
+  const summary = run && summarise(run.steps)
+
   return (
-    <Card className="space-y-4">
+    <Card ref={cardRef} id="triage" className="space-y-4 scroll-mt-24">
       <div>
         <h2 className="text-sm font-semibold text-white">Protected Issue Triage</h2>
         <p className="text-xs text-white/60 mt-1">
@@ -336,8 +426,43 @@ export function TriageDemoCard({ onChanged }: { onChanged: () => Promise<void> }
         </form>
       )}
 
-      {run && (
+      {checked && (
+        <div
+          role="group"
+          aria-label="Triage progress"
+          aria-live="polite"
+          className="space-y-2 pt-3 border-t border-white/10 text-xs"
+        >
+          {checked.map(({ sequence_number, envelope }) => (
+            <div key={sequence_number} className="flex items-center justify-between gap-3 border border-white/12 bg-[#00171a] px-4 py-2.5">
+              <span className="min-w-0 truncate">
+                <span className="font-mono text-[#7ce3ec]">{envelope.action_type}</span>
+                <span className="text-white/50 ml-2">{envelope.target_resource}</span>
+              </span>
+              {envelope.state === 'SUCCEEDED' ? (
+                <Badge variant="verified">Allowed</Badge>
+              ) : envelope.state === 'ESCALATED' ? (
+                <Badge variant="review">Needs a person</Badge>
+              ) : (
+                <Badge variant="blocked">Stopped</Badge>
+              )}
+            </div>
+          ))}
+          <p className="flex items-center gap-2 text-white/70">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            {checked.length === 0
+              ? 'The agent is reading the issue and AegisCI is checking its first action…'
+              : `${plural(checked.length, 'action')} checked so far. Still working…`}
+          </p>
+        </div>
+      )}
+
+      {run && summary && (
         <div className="space-y-2 pt-3 border-t border-white/10" aria-live="polite">
+          <div className={`border px-4 py-3.5 ${summary.tone}`}>
+            <h3 className="text-xl font-bold tracking-[-0.02em] text-white">{summary.title}</h3>
+            <p className="mt-1 text-[13px] text-white/70">{summary.detail}</p>
+          </div>
           <Suspense fallback={<p className="text-xs text-white/60">Loading diagram…</p>}>
             <TriageFlow run={run} />
           </Suspense>

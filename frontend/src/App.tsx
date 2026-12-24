@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from '@/context/AuthContext'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
+import { ServerWakeNotice } from '@/components/ServerWakeNotice'
 import { AppErrorBoundary } from '@/components/ui/AppErrorBoundary'
 
 const LandingPage = lazy(() =>
@@ -81,6 +82,7 @@ export function App() {
       <AppErrorBoundary fallbackTitle="Application Error">
         <AuthProvider>
           <BrowserRouter>
+            <ServerWakeNotice />
             <Suspense fallback={<RouteFallback surface="light" />}>
               <Routes>
                 <Route path="/" element={<LandingPage />} />

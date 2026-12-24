@@ -1,7 +1,7 @@
-import type { HTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
+interface CardProps extends ComponentProps<'div'> {
   variant?: 'default' | 'elevated' | 'glass' | 'bordered'
   padding?: 'none' | 'sm' | 'md' | 'lg'
 }
