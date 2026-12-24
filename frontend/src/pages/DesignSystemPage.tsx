@@ -54,7 +54,7 @@ export function DesignSystemPage() {
                 className="mt-4 text-base text-white/65 leading-relaxed"
               >
                 Derived directly from the supplied OQO assets: studio silver canvas,
-                luminous teal atmosphere, deep petrol (#002125) surfaces, Gilroy display
+                luminous teal atmosphere, deep petrol (#002125) surfaces, Figtree display
                 typography, and real-time glossy 3D bead capsule graphics.
               </motion.p>
             </motion.div>
@@ -83,7 +83,7 @@ export function DesignSystemPage() {
         <Section spacing="sm" bordered>
           <Container>
             <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7ce3ec] mb-6">
-              Typography Scale (Gilroy)
+              Typography Scale (Figtree)
             </h2>
             <Card className="space-y-4">
               <div className="text-5xl font-extrabold tracking-[-0.04em] text-white">

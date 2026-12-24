@@ -1,6 +1,6 @@
 # AegisCI — Development Roadmap & Status Tracker
 
-> **Approved Visual Direction:** OQO-inspired studio silver, deep petrol (`#00171a` / `#002125`), and teal/cyan (`#2f94a0` / `#68cad4`) palette, Gilroy typography, existing 3D glossy bead capsule, existing landing page structure, and existing dashboard layout.  
+> **Approved Visual Direction:** OQO-inspired studio silver, deep petrol (`#00171a` / `#002125`), and teal/cyan (`#2f94a0` / `#68cad4`) palette, Figtree typography, existing 3D glossy bead capsule, existing landing page structure, and existing dashboard layout.  
 > **Mandatory Database:** Neon PostgreSQL (SQLAlchemy 2.x + `psycopg` 3 + Alembic). **SQLite is prohibited.**
 
 ---
@@ -55,7 +55,7 @@ Added `AppErrorBoundary`, lazy-loaded all routes, canonicalized client-side prev
 Implemented adaptive WebGL quality tiers (`950` / `1,550` / `1,900` beads), off-screen `IntersectionObserver` + hidden-tab `visibilitychange` pausing, color-convergence and pointer-bounds short-circuits, WebGL listener cleanup, Rolldown vendor chunking (`three-vendor`, `charts-vendor`, `motion-vendor`), font preloads, and dead `@font-face` cleanup. Documented in [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md).
 
 ### 3. Design System Refinement — `IN PROGRESS`
-Core visual tokens, Gilroy font hierarchy, brand mark, landing page composition, and console shell/pages match the approved OQO direction. Remaining work:
+Core visual tokens, Figtree font hierarchy, brand mark, landing page composition, and console shell/pages match the approved OQO direction. Remaining work:
 - Done: `oqo-sphere` and `oqo-swarm-detail` are now WebP (5.09 MB to 0.71 MB). The PNG originals remain in Git history.
 - Complete multi-viewport visual regression sweep (large desktop, laptop, tablet, mobile).
 - Done: removed files that nothing imported (Vite template files, `SecurityGatewayScene.tsx`, `ModulePlaceholder.tsx`, `demoData.ts`, `pathMatcher.ts`).

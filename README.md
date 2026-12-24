@@ -6,7 +6,7 @@ AegisCI is an AI-agent runtime security platform that verifies proposed autonomo
 
 ## Repository Structure
 
-- `frontend/` — React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + React Three Fiber SPA (OQO-inspired visual identity with Gilroy typography and interactive 3D glossy bead capsule).
+- `frontend/` — React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + React Three Fiber SPA (OQO-inspired visual identity with Figtree typography and interactive 3D glossy bead capsule).
 - `backend/` — FastAPI + SQLAlchemy 2.x + psycopg 3 + Alembic foundation targeting **Neon PostgreSQL** (14 tables with UUID PKs, multi-tenant workspace ownership, and PostgreSQL RLS policies).
 - `docs/` — Forensic audit, performance report, database architecture, API architecture, and Neon setup guide.
 - `oqo-assets/` — Original supplied design and Blender source archive.

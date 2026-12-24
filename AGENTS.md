@@ -10,7 +10,7 @@ All contributors and AI agents working in this repository must follow these rule
 - **Never rebuild the frontend from scratch.**
 - **Never replace the OQO-inspired visual identity** — preserve:
   - Studio silver (`#c8c9cb` / `#e4e6e7`), deep petrol (`#00171a` / `#002125`), and teal/cyan (`#2f94a0` / `#68cad4`) color system.
-  - Gilroy typography hierarchy.
+  - Figtree typography hierarchy.
   - Existing brand logo and wordmark.
   - Existing 3D glossy particle capsule (`OqoBeadCapsuleScene.tsx`).
   - Existing landing page editorial structure.

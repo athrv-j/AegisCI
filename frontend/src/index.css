@@ -1,59 +1,26 @@
 @import "tailwindcss";
 
-/* ─── Gilroy Font Family (from OQO design assets) ─── */
+/* ─── Figtree (SIL Open Font License, see /fonts/Figtree-OFL.txt) ─── */
 @font-face {
-  font-family: "Gilroy";
-  src: url("/fonts/Gilroy-Light.otf") format("opentype");
-  font-weight: 300;
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 @font-face {
-  font-family: "Gilroy";
-  src: url("/fonts/Gilroy-Regular.ttf") format("truetype");
-  font-weight: 400;
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
-}
-@font-face {
-  font-family: "Gilroy";
-  src: url("/fonts/Gilroy-Medium.ttf") format("truetype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Gilroy";
-  src: url("/fonts/Gilroy-Semibold.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Gilroy";
-  src: url("/fonts/Gilroy-Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Gilroy";
-  src: url("/fonts/Gilroy-Extrabold.ttf") format("truetype");
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Gilroy";
-  src: url("/fonts/Gilroy-Black.ttf") format("truetype");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
 /* ─── OQO × AegisCI Design Tokens ─── */
 @theme {
-  --font-sans: "Gilroy", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
 
   /* Studio Silver & Paper */
@@ -110,7 +77,7 @@
   }
 
   html {
-    font-family: "Gilroy", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
     background-color: #ebe8e1;
     color: var(--oqo-ink);
     scroll-behavior: smooth;
